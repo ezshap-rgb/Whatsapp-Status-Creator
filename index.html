@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="he" dir="auto">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Status Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Alef:wght@400;700&family=Caveat:wght@700&family=Frank+Ruhl+Libre:wght@400;700&family=Heebo:wght@400;700&family=Inter:wght@400;700&family=Lora:ital,wght@0,700;1,400&family=Montserrat:wght@800&family=Roboto:wght@400;700&family=Rubik:wght@400;700&family=Varela+Round&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #0f172a; color: #f8fafc; font-family: 'Inter', 'Rubik', sans-serif; }
+        .canvas-shadow { box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5); }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #1e293b; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+        .draggable-canvas { cursor: grab; }
+        .draggable-canvas:active { cursor: grabbing; }
+    </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden select-none">
+
+    <header class="bg-slate-900 border-b border-slate-800 px-6 py-3 flex justify-between items-center z-10 shrink-0">
+        <div class="flex items-center space-x-3">
+            <div class="bg-emerald-500 text-slate-950 p-2 rounded-lg font-bold text-xl">📱</div>
+            <div>
+                <h1 class="text-lg font-bold text-white leading-none">WhatsApp Status Studio</h1>
+                <p class="text-xs text-slate-400 mt-0.5">Multi-Image Layering & Auto-Paginating Canvas Studio</p>
+            </div>
+        </div>
+        <button id="downloadAllBtn" onclick="exportAllPages()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center space-x-2">
+            <span>📥 Export All Cards</span>
+        </button>
+    </header>
+
+    <div class="flex flex-1 overflow-hidden">
+        
+        <aside class="w-80 md:w-96 bg-slate-900 border-r border-slate-800 p-5 overflow-y-auto shrink-0 flex flex-col space-y-6">
+            
+            <div class="space-y-2">
+                <label class="block text-xs font-bold uppercase tracking-wider text-emerald-400">1. Text Content</label>
+                <textarea id="textInput" rows="4" dir="auto" placeholder="Type your status text here..." class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 text-sm text-white focus:outline-none focus:border-emerald-500 transition resize-none">שלום וברוכים הבאים!
+זהו טקסט בעברית שמתאים לסטטוס וואטסאפ.
+@@
+Life is like riding a bicycle. To keep your balance, you must keep moving!
+@@
+מה שלומכם היום?</textarea>
+                <p class="text-[11px] text-slate-400">
+                    • Auto-paginates when text fills the card.<br>
+                    • Type <span class="text-emerald-400 font-mono font-bold">@@</span> to force a manual page break.
+                </p>
+            </div>
+
+            <div class="space-y-3 bg-slate-800/50 p-3.5 rounded-xl border border-slate-800">
+                <label class="block text-xs font-bold uppercase tracking-wider text-emerald-400">2. Text Formatting</label>
+                
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <span class="text-xs text-slate-400 block mb-1">Font</span>
+                        <select id="fontFamily" onchange="renderAllPages()" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-xs text-white">
+                            <optgroup label="Hebrew & Universal">
+                                <option value="Rubik" selected>Rubik (רוביק)</option>
+                                <option value="Heebo">Heebo (היבו)</option>
+                                <option value="Alef">Alef (אלף)</option>
+                                <option value="Varela Round">Varela Round (ורלה)</option>
+                                <option value="Frank Ruhl Libre">Frank Ruhl (פרנק ריהל)</option>
+                            </optgroup>
+                            <optgroup label="English / Latin">
+                                <option value="Inter">Inter (Modern)</option>
+                                <option value="Roboto">Roboto (Clean)</option>
+                                <option value="Lora">Lora (Serif)</option>
+                                <option value="Caveat">Caveat (Handwritten)</option>
+                                <option value="Montserrat">Montserrat (Bold)</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-400 block mb-1">Font Size</span>
+                        <input type="number" id="fontSize" value="32" min="12" max="100" oninput="renderAllPages()" class="w-full bg-slate-800 border border-slate-700 rounded p-1.5 text-xs text-white">
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between space-x-2 pt-1">
+                    <div class="flex items-center space-x-2">
+                        <span class="text-xs text-slate-400">Color:</span>
+                        <input type="color" id="textColor" value="#ffffff" onchange="renderAllPages()" class="w-8 h-8 rounded border-0 cursor-pointer bg-transparent">
+                    </div>
+                    
+                    <button id="boldBtn" onclick="toggleBold()" class="px-3 py-1.5 bg-slate-800 border border-slate-700 rounded text-xs font-bold text-slate-300 hover:bg-slate-700">B</button>
+                    
+                    <div class="flex bg-slate-800 border border-slate-700 rounded overflow-hidden">
+                        <button onclick="setAlignment('left')" class="px-2 py-1 hover:bg-slate-700 text-xs text-slate-300">Left</button>
+                        <button onclick="setAlignment('center')" class="px-2 py-1 hover:bg-slate-700 text-xs text-slate-300 border-x border-slate-700">Center</button>
+                        <button onclick="setAlignment('right')" class="px-2 py-1 hover:bg-slate-700 text-xs text-slate-300">Right</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-3 bg-slate-800/50 p-3.5 rounded-xl border border-slate-800">
+                <label class="block text-xs font-bold uppercase tracking-wider text-emerald-400">3. Canvas & Frame</label>
+                
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <span class="text-xs text-slate-400 block mb-1">Width (px)</span>
+                        <input type="number" id="canvasWidth" value="500" min="200" max="1200" oninput="renderAllPages()" class="w-full bg-slate-800 border border-slate-700 rounded p-1.5 text-xs text-white">
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-400 block mb-1">Height (px)</span>
+                        <input type="number" id="canvasHeight" value="500" min="200" max="1200" oninput="renderAllPages()" class="w-full bg-slate-800 border border-slate-700 rounded p-1.5 text-xs text-white">
+                    </div>
+                </div>
+
+                <div class="flex space-x-2 pt-1">
+                    <button onclick="setAspect(500,500)" class="flex-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 py-1 text-[11px] rounded text-slate-300">Square (1:1)</button>
+                    <button onclick="setAspect(450,800)" class="flex-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 py-1 text-[11px] rounded text-slate-300">Story (9:16)</button>
+                </div>
+
+                <div class="pt-2 border-t border-slate-800 space-y-2">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs text-slate-400">Background Color</span>
+                        <input type="color" id="bgColor" value="#0f766e" onchange="renderAllPages()" class="w-7 h-7 rounded border-0 cursor-pointer bg-transparent">
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs text-slate-400">Frame Color</span>
+                        <input type="color" id="frameColor" value="#ffffff" onchange="renderAllPages()" class="w-7 h-7 rounded border-0 cursor-pointer bg-transparent">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs text-slate-400 mb-1">
+                            <span>Frame Width</span>
+                            <span id="frameWidthVal">12px</span>
+                        </div>
+                        <input type="range" id="frameWidth" min="0" max="40" value="12" oninput="document.getElementById('frameWidthVal').innerText=this.value+'px'; renderAllPages()" class="w-full">
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-3 bg-slate-800/50 p-3.5 rounded-xl border border-slate-800">
+                <div class="flex justify-between items-center">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-emerald-400">4. Image Layers</label>
+                    <span id="layerCount" class="text-[10px] bg-slate-700 px-2 py-0.5 rounded-full text-slate-300">0 Layers</span>
+                </div>
+
+                <div>
+                    <label class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold py-2 px-3 rounded-lg flex items-center justify-center space-x-2 cursor-pointer transition">
+                        <span>➕ Add New Image Layer</span>
+                        <input type="file" id="imageLoader" accept="image/*" multiple class="hidden">
+                    </label>
+                </div>
+
+                <div id="layerListContainer" class="space-y-1.5 max-h-36 overflow-y-auto pr-1">
+                    </div>
+
+                <div id="selectedLayerControls" class="hidden space-y-3 pt-3 border-t border-slate-800">
+                    <div class="flex items-center justify-between">
+                        <span id="activeLayerTitle" class="text-xs font-bold text-slate-300">Selected Layer</span>
+                        
+                        <div class="flex space-x-1">
+                            <button onclick="moveLayerUp()" title="Move Forward" class="p-1 bg-slate-800 hover:bg-slate-700 rounded text-slate-300 text-xs">⬆️</button>
+                            <button onclick="moveLayerDown()" title="Move Backward" class="p-1 bg-slate-800 hover:bg-slate-700 rounded text-slate-300 text-xs">⬇️</button>
+                            <button onclick="deleteActiveLayer()" title="Delete Layer" class="p-1 bg-slate-800 hover:bg-red-900 rounded text-red-400 text-xs">🗑️</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs text-slate-400 mb-1">
+                            <span>Scale</span>
+                            <span id="imgScaleVal">100%</span>
+                        </div>
+                        <input type="range" id="imgScale" min="10" max="300" value="100" oninput="updateActiveLayer('scale', this.value)" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs text-slate-400 mb-1">
+                            <span>Opacity</span>
+                            <span id="imgOpacityVal">100%</span>
+                        </div>
+                        <input type="range" id="imgOpacity" min="0" max="100" value="100" oninput="updateActiveLayer('opacity', this.value)" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs text-slate-400 mb-1">
+                            <span>Rotation</span>
+                            <span id="imgRotationVal">0°</span>
+                        </div>
+                        <input type="range" id="imgRotation" min="0" max="360" value="0" oninput="updateActiveLayer('rotation', this.value)" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <span class="text-xs text-slate-400 block mb-1">Pos X</span>
+                            <input type="number" id="imgX" value="0" oninput="updateActiveLayer('x', this.value)" class="w-full bg-slate-800 border border-slate-700 rounded p-1.5 text-xs text-white">
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-400 block mb-1">Pos Y</span>
+                            <input type="number" id="imgY" value="0" oninput="updateActiveLayer('y', this.value)" class="w-full bg-slate-800 border border-slate-700 rounded p-1.5 text-xs text-white">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </aside>
+
+        <main class="flex-1 bg-slate-950 p-6 overflow-auto flex flex-col items-center">
+            <div class="w-full max-w-5xl mb-4 flex justify-between items-center text-xs text-slate-400">
+                <span>Workspace Table Preview</span>
+                <span id="pageCountDisplay">Pages: 1</span>
+            </div>
+            
+            <div id="pagesContainer" class="flex flex-wrap gap-8 justify-center items-start pb-12">
+                </div>
+        </main>
+    </div>
+
+    <script>
+        // App State
+        let isBold = false;
+        let alignment = 'center';
+        
+        // Multi-Layer Image State
+        let imageLayers = []; // Array of { id, img, name, x, y, scale, opacity, rotation }
+        let activeLayerId = null;
+
+        // Interactive Dragging State
+        let isDragging = false;
+        let dragStartX = 0;
+        let dragStartY = 0;
+        let imgInitialX = 0;
+        let imgInitialY = 0;
+
+        // Elements
+        const textInput = document.getElementById('textInput');
+        const fontFamily = document.getElementById('fontFamily');
+        const fontSize = document.getElementById('fontSize');
+        const textColor = document.getElementById('textColor');
+        const canvasWidth = document.getElementById('canvasWidth');
+        const canvasHeight = document.getElementById('canvasHeight');
+        const bgColor = document.getElementById('bgColor');
+        const frameColor = document.getElementById('frameColor');
+        const frameWidth = document.getElementById('frameWidth');
+        const imageLoader = document.getElementById('imageLoader');
+        const layerListContainer = document.getElementById('layerListContainer');
+        const selectedLayerControls = document.getElementById('selectedLayerControls');
+        const imgScale = document.getElementById('imgScale');
+        const imgOpacity = document.getElementById('imgOpacity');
+        const imgRotation = document.getElementById('imgRotation');
+        const imgX = document.getElementById('imgX');
+        const imgY = document.getElementById('imgY');
+        const pagesContainer = document.getElementById('pagesContainer');
+
+        // Event Listeners
+        textInput.addEventListener('input', renderAllPages);
+        imageLoader.addEventListener('change', handleMultipleImageUpload);
+
+        // Global Drag Motion Listeners
+        window.addEventListener('mousemove', handlePointerMove);
+        window.addEventListener('mouseup', handlePointerUp);
+        window.addEventListener('touchmove', handlePointerMove, { passive: false });
+        window.addEventListener('touchend', handlePointerUp);
+
+        // Font Loading Handler
+        document.fonts.ready.then(() => {
+            renderAllPages();
+        });
+
+        function toggleBold() {
+            isBold = !isBold;
+            document.getElementById('boldBtn').classList.toggle('bg-emerald-600', isBold);
+            document.getElementById('boldBtn').classList.toggle('text-white', isBold);
+            renderAllPages();
+        }
+
+        function setAlignment(align) {
+            alignment = align;
+            renderAllPages();
+        }
+
+        function setAspect(w, h) {
+            canvasWidth.value = w;
+            canvasHeight.value = h;
+            renderAllPages();
+        }
+
+        // Handle Image Uploads
+        function handleMultipleImageUpload(e) {
+            const files = Array.from(e.target.files);
+            if (!files || files.length === 0) return;
+
+            files.forEach((file) => {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const img = new Image();
+                    img.onload = function() {
+                        const newLayer = {
+                            id: Date.now() + Math.random(),
+                            img: img,
+                            name: file.name.length > 20 ? file.name.substring(0, 17) + '...' : file.name,
+                            x: Math.round((parseInt(canvasWidth.value) - img.width * 0.3) / 2),
+                            y: Math.round((parseInt(canvasHeight.value) - img.height * 0.3) / 2),
+                            scale: 100,
+                            opacity: 100,
+                            rotation: 0
+                        };
+                        imageLayers.push(newLayer);
+                        activeLayerId = newLayer.id;
+                        updateLayerUI();
+                        renderAllPages();
+                    };
+                    img.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+
+            imageLoader.value = '';
+        }
+
+        // Update active layer properties
+        function updateActiveLayer(prop, value) {
+            const layer = imageLayers.find(l => l.id === activeLayerId);
+            if (!layer) return;
+
+            const val = parseFloat(value) || 0;
+            layer[prop] = val;
+
+            if (prop === 'scale') document.getElementById('imgScaleVal').innerText = val + '%';
+            if (prop === 'opacity') document.getElementById('imgOpacityVal').innerText = val + '%';
+            if (prop === 'rotation') document.getElementById('imgRotationVal').innerText = val + '°';
+
+            renderAllPages();
+        }
+
+        function selectLayer(id) {
+            activeLayerId = id;
+            updateLayerUI();
+            renderAllPages();
+        }
+
+        function moveLayerUp() {
+            const index = imageLayers.findIndex(l => l.id === activeLayerId);
+            if (index < imageLayers.length - 1) {
+                const temp = imageLayers[index];
+                imageLayers[index] = imageLayers[index + 1];
+                imageLayers[index + 1] = temp;
+                updateLayerUI();
+                renderAllPages();
+            }
+        }
+
+        function moveLayerDown() {
+            const index = imageLayers.findIndex(l => l.id === activeLayerId);
+            if (index > 0) {
+                const temp = imageLayers[index];
+                imageLayers[index] = imageLayers[index - 1];
+                imageLayers[index - 1] = temp;
+                updateLayerUI();
+                renderAllPages();
+            }
+        }
+
+        function deleteActiveLayer() {
+            imageLayers = imageLayers.filter(l => l.id !== activeLayerId);
+            activeLayerId = imageLayers.length > 0 ? imageLayers[imageLayers.length - 1].id : null;
+            updateLayerUI();
+            renderAllPages();
+        }
+
+        // Synchronize Sidebar Layer List UI
+        function updateLayerUI() {
+            document.getElementById('layerCount').innerText = `${imageLayers.length} Layer${imageLayers.length !== 1 ? 's' : ''}`;
+            layerListContainer.innerHTML = '';
+
+            if (imageLayers.length === 0) {
+                selectedLayerControls.classList.add('hidden');
+                return;
+            }
+
+            selectedLayerControls.classList.remove('hidden');
+
+            // Render Layers in Reverse Order (top layer rendered at top of list)
+            [...imageLayers].reverse().forEach((layer) => {
+                const item = document.createElement('div');
+                const isActive = layer.id === activeLayerId;
+
+                item.className = `flex items-center justify-between p-2 rounded-lg cursor-pointer text-xs border transition ${
+                    isActive ? 'bg-emerald-950/60 border-emerald-500 text-white' : 'bg-slate-800/80 border-slate-700/60 text-slate-400 hover:bg-slate-800'
+                }`;
+
+                item.onclick = () => selectLayer(layer.id);
+
+                item.innerHTML = `
+                    <div class="flex items-center space-x-2 truncate">
+                        <span class="text-xs">🖼️</span>
+                        <span class="font-medium truncate">${layer.name}</span>
+                    </div>
+                    <span class="text-[10px] ${isActive ? 'text-emerald-400' : 'text-slate-500'}">${isActive ? 'Active' : ''}</span>
+                `;
+
+                layerListContainer.appendChild(item);
+            });
+
+            // Populate active layer controls
+            const activeLayer = imageLayers.find(l => l.id === activeLayerId);
+            if (activeLayer) {
+                document.getElementById('activeLayerTitle').innerText = `Editing: ${activeLayer.name}`;
+                imgScale.value = activeLayer.scale;
+                document.getElementById('imgScaleVal').innerText = activeLayer.scale + '%';
+
+                imgOpacity.value = activeLayer.opacity;
+                document.getElementById('imgOpacityVal').innerText = activeLayer.opacity + '%';
+
+                imgRotation.value = activeLayer.rotation;
+                document.getElementById('imgRotationVal').innerText = activeLayer.rotation + '°';
+
+                imgX.value = activeLayer.x;
+                imgY.value = activeLayer.y;
+            }
+        }
+
+        // Pointer Dragging Handlers
+        function startDragging(e, canvas) {
+            if (imageLayers.length === 0) return;
+            
+            // Default to dragging the currently active layer
+            const activeLayer = imageLayers.find(l => l.id === activeLayerId) || imageLayers[imageLayers.length - 1];
+            if (!activeLayer) return;
+
+            isDragging = true;
+            
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            
+            dragStartX = clientX;
+            dragStartY = clientY;
+            
+            imgInitialX = activeLayer.x;
+            imgInitialY = activeLayer.y;
+        }
+
+        function handlePointerMove(e) {
+            if (!isDragging || !activeLayerId) return;
+            if (e.cancelable) e.preventDefault();
+
+            const activeLayer = imageLayers.find(l => l.id === activeLayerId);
+            if (!activeLayer) return;
+
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+            const deltaX = clientX - dragStartX;
+            const deltaY = clientY - dragStartY;
+
+            activeLayer.x = Math.round(imgInitialX + deltaX);
+            activeLayer.y = Math.round(imgInitialY + deltaY);
+
+            imgX.value = activeLayer.x;
+            imgY.value = activeLayer.y;
+
+            renderAllPages();
+        }
+
+        function handlePointerUp() {
+            isDragging = false;
+        }
+
+        function containsRTL(str) {
+            return /[\u0590-\u05FF\u0600-\u06FF\u0750-\u077F]/.test(str);
+        }
+
+        function renderAllPages() {
+            const w = parseInt(canvasWidth.value) || 500;
+            const h = parseInt(canvasHeight.value) || 500;
+            const fSize = parseInt(fontSize.value) || 28;
+            const selectedFont = fontFamily.value;
+            const font = `${isBold ? 'bold ' : ''}${fSize}px '${selectedFont}', sans-serif`;
+            const fWidth = parseInt(frameWidth.value) || 0;
+
+            const padding = fWidth + 24;
+            const maxDrawWidth = w - (padding * 2);
+            const maxDrawHeight = h - (padding * 2);
+
+            const tempCanvas = document.createElement('canvas');
+            const ctx = tempCanvas.getContext('2d');
+            ctx.font = font;
+
+            const rawText = textInput.value || '';
+            const rawSections = rawText.split('@@');
+            
+            let pagesWords = [];
+            const lineHeight = fSize * 1.35;
+
+            rawSections.forEach((section) => {
+                const paragraphs = section.split('\n');
+                let currentLines = [];
+                let currentHeight = 0;
+
+                paragraphs.forEach((para, pIndex) => {
+                    if (para.trim() === '' && paragraphs.length === 1) return;
+
+                    const words = para.split(' ');
+                    let currentLine = '';
+
+                    words.forEach((word) => {
+                        const testLine = currentLine ? currentLine + ' ' + word : word;
+                        const metrics = ctx.measureText(testLine);
+
+                        if (metrics.width > maxDrawWidth && currentLine !== '') {
+                            if (currentHeight + lineHeight > maxDrawHeight && currentLines.length > 0) {
+                                pagesWords.push([...currentLines]);
+                                currentLines = [];
+                                currentHeight = 0;
+                            }
+                            currentLines.push(currentLine);
+                            currentHeight += lineHeight;
+                            currentLine = word;
+                        } else {
+                            currentLine = testLine;
+                        }
+                    });
+
+                    if (currentLine !== '') {
+                        if (currentHeight + lineHeight > maxDrawHeight && currentLines.length > 0) {
+                            pagesWords.push([...currentLines]);
+                            currentLines = [];
+                            currentHeight = 0;
+                        }
+                        currentLines.push(currentLine);
+                        currentHeight += lineHeight;
+                    }
+
+                    if (pIndex < paragraphs.length - 1) {
+                        currentHeight += lineHeight * 0.4;
+                    }
+                });
+
+                if (currentLines.length > 0) {
+                    pagesWords.push(currentLines);
+                }
+            });
+
+            if (pagesWords.length === 0) {
+                pagesWords.push([]);
+            }
+
+            pagesContainer.innerHTML = '';
+            document.getElementById('pageCountDisplay').innerText = `Pages: ${pagesWords.length}`;
+
+            pagesWords.forEach((lines, index) => {
+                const cardWrapper = document.createElement('div');
+                cardWrapper.className = 'flex flex-col items-center space-y-2';
+
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                canvas.className = 'canvas-shadow rounded-lg bg-slate-900 border border-slate-800' + (imageLayers.length > 0 ? ' draggable-canvas' : '');
+
+                canvas.addEventListener('mousedown', (e) => startDragging(e, canvas));
+                canvas.addEventListener('touchstart', (e) => startDragging(e, canvas), { passive: true });
+
+                drawCanvasContent(canvas, lines, w, h, font, fSize, fWidth, padding);
+
+                const labelRow = document.createElement('div');
+                labelRow.className = 'flex items-center justify-between w-full px-1';
+
+                const pageLabel = document.createElement('span');
+                pageLabel.className = 'text-xs text-slate-400 font-semibold';
+                pageLabel.innerText = `Card ${index + 1} of ${pagesWords.length}`;
+
+                const exportBtn = document.createElement('button');
+                exportBtn.className = 'text-xs bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 px-2 py-1 rounded transition';
+                exportBtn.innerText = '📥 Download PNG';
+                exportBtn.onclick = () => downloadCanvas(canvas, `whatsapp_status_${index + 1}.png`);
+
+                labelRow.appendChild(pageLabel);
+                labelRow.appendChild(exportBtn);
+
+                cardWrapper.appendChild(canvas);
+                cardWrapper.appendChild(labelRow);
+                pagesContainer.appendChild(cardWrapper);
+            });
+        }
+
+        function drawCanvasContent(canvas, lines, w, h, font, fSize, fWidth, padding) {
+            const ctx = canvas.getContext('2d');
+
+            const pageText = lines.join(' ');
+            const isRTL = containsRTL(pageText);
+
+            canvas.dir = isRTL ? 'rtl' : 'ltr';
+
+            // 1. Background
+            ctx.fillStyle = bgColor.value;
+            ctx.fillRect(0, 0, w, h);
+
+            // 2. Multi-Image Layer Rendering (Rendered in array order)
+            imageLayers.forEach((layer) => {
+                const scale = layer.scale / 100;
+                const opacity = layer.opacity / 100;
+                const radians = (layer.rotation * Math.PI) / 180;
+
+                const imgW = layer.img.width * scale;
+                const imgH = layer.img.height * scale;
+                const posX = layer.x;
+                const posY = layer.y;
+
+                ctx.save();
+                ctx.globalAlpha = opacity;
+                
+                const centerX = posX + imgW / 2;
+                const centerY = posY + imgH / 2;
+                
+                ctx.translate(centerX, centerY);
+                ctx.rotate(radians);
+                ctx.drawImage(layer.img, -imgW / 2, -imgH / 2, imgW, imgH);
+                
+                ctx.restore();
+            });
+
+            // 3. Decorative Frame
+            if (fWidth > 0) {
+                ctx.strokeStyle = frameColor.value;
+                ctx.lineWidth = fWidth;
+                const offset = fWidth / 2;
+                ctx.strokeRect(offset, offset, w - fWidth, h - fWidth);
+            }
+
+            // 4. Central Text Block with RTL Context
+            ctx.font = font;
+            ctx.fillStyle = textColor.value;
+            ctx.textBaseline = 'middle';
+            
+            if ('direction' in ctx) {
+                ctx.direction = isRTL ? 'rtl' : 'ltr';
+            }
+
+            const lineHeight = fSize * 1.35;
+            const totalTextHeight = lines.length * lineHeight;
+            let startY = (h - totalTextHeight) / 2 + (lineHeight / 2);
+
+            lines.forEach((line, i) => {
+                let currentAlign = alignment;
+                
+                let posX = w / 2;
+                if (currentAlign === 'center') {
+                    ctx.textAlign = 'center';
+                    posX = w / 2;
+                } else if (currentAlign === 'left') {
+                    ctx.textAlign = isRTL ? 'right' : 'left';
+                    posX = padding + 10;
+                } else if (currentAlign === 'right') {
+                    ctx.textAlign = isRTL ? 'left' : 'right';
+                    posX = w - padding - 10;
+                }
+
+                ctx.fillText(line, posX, startY + (i * lineHeight));
+            });
+        }
+
+        function downloadCanvas(canvas, filename) {
+            const link = document.createElement('a');
+            link.download = filename;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        function exportAllPages() {
+            const canvases = pagesContainer.querySelectorAll('canvas');
+            canvases.forEach((canvas, idx) => {
+                setTimeout(() => {
+                    downloadCanvas(canvas, `whatsapp_status_part_${idx + 1}.png`);
+                }, idx * 250);
+            });
+        }
+
+        // Initial Setup
+        updateLayerUI();
+        renderAllPages();
+    </script>
+</body>
+</html>
