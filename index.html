@@ -38,12 +38,7 @@
             
             <div class="space-y-2">
                 <label class="block text-xs font-bold uppercase tracking-wider text-emerald-400">1. Text Content</label>
-                <textarea id="textInput" rows="4" dir="auto" placeholder="Type your status text here..." class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 text-sm text-white focus:outline-none focus:border-emerald-500 transition resize-none">שלום וברוכים הבאים!
-זהו טקסט בעברית שמתאים לסטטוס וואטסאפ.
-@@
-Life is like riding a bicycle. To keep your balance, you must keep moving!
-@@
-מה שלומכם היום?</textarea>
+                <textarea id="textInput" rows="5" dir="auto" placeholder="Type or paste your status text here..." class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 text-sm text-white focus:outline-none focus:border-emerald-500 transition resize-none"></textarea>
                 <p class="text-[11px] text-slate-400">
                     • Auto-paginates when text fills the card.<br>
                     • Type <span class="text-emerald-400 font-mono font-bold">@@</span> to force a manual page break.
@@ -418,7 +413,6 @@ Life is like riding a bicycle. To keep your balance, you must keep moving!
         function startDragging(e, canvas) {
             if (imageLayers.length === 0) return;
             
-            // Default to dragging the currently active layer
             const activeLayer = imageLayers.find(l => l.id === activeLayerId) || imageLayers[imageLayers.length - 1];
             if (!activeLayer) return;
 
@@ -589,7 +583,7 @@ Life is like riding a bicycle. To keep your balance, you must keep moving!
             ctx.fillStyle = bgColor.value;
             ctx.fillRect(0, 0, w, h);
 
-            // 2. Multi-Image Layer Rendering (Rendered in array order)
+            // 2. Multi-Image Layer Rendering
             imageLayers.forEach((layer) => {
                 const scale = layer.scale / 100;
                 const opacity = layer.opacity / 100;
