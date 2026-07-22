@@ -15,6 +15,15 @@
         ::-webkit-scrollbar-thumb:hover { background: #64748b; }
         .draggable-canvas { cursor: grab; }
         .draggable-canvas:active { cursor: grabbing; }
+        
+        /* Auto-fit canvas preview style */
+        .preview-canvas {
+            max-height: calc(100vh - 180px);
+            max-width: 100%;
+            height: auto;
+            width: auto;
+            object-fit: contain;
+        }
     </style>
 </head>
 <body class="h-screen flex flex-col overflow-hidden select-none">
@@ -24,7 +33,7 @@
             <div class="bg-emerald-500 text-slate-950 p-2 rounded-lg font-bold text-xl">📱</div>
             <div>
                 <h1 class="text-lg font-bold text-white leading-none">WhatsApp Status Studio</h1>
-                <p class="text-xs text-slate-400 mt-0.5">Multi-Image Layering & Auto-Paginating Canvas Studio</p>
+                <p class="text-xs text-slate-400 mt-0.5">Auto-Scaling Canvas Studio</p>
             </div>
         </div>
         <button id="downloadAllBtn" onclick="exportAllPages()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center space-x-2">
@@ -194,13 +203,13 @@
 
         </aside>
 
-        <main class="flex-1 bg-slate-950 p-6 overflow-auto flex flex-col items-center">
-            <div class="w-full max-w-5xl mb-4 flex justify-between items-center text-xs text-slate-400">
+        <main class="flex-1 bg-slate-950 p-4 md:p-6 flex flex-col items-center justify-start overflow-hidden">
+            <div class="w-full max-w-5xl mb-2 flex justify-between items-center text-xs text-slate-400 shrink-0">
                 <span>Workspace Table Preview</span>
                 <span id="pageCountDisplay">Pages: 1</span>
             </div>
             
-            <div id="pagesContainer" class="flex flex-wrap gap-8 justify-center items-start pb-12">
+            <div id="pagesContainer" class="flex flex-wrap gap-6 justify-center items-center h-full w-full overflow-auto py-2">
                 </div>
         </main>
     </div>
@@ -220,6 +229,7 @@
         let dragStartY = 0;
         let imgInitialX = 0;
         let imgInitialY = 0;
+        let activeDragCanvas = null;
 
         // Elements
         const textInput = document.getElementById('textInput');
@@ -369,7 +379,6 @@
 
             selectedLayerControls.classList.remove('hidden');
 
-            // Render Layers in Reverse Order (top layer rendered at top of list)
             [...imageLayers].reverse().forEach((layer) => {
                 const item = document.createElement('div');
                 const isActive = layer.id === activeLayerId;
@@ -391,7 +400,6 @@
                 layerListContainer.appendChild(item);
             });
 
-            // Populate active layer controls
             const activeLayer = imageLayers.find(l => l.id === activeLayerId);
             if (activeLayer) {
                 document.getElementById('activeLayerTitle').innerText = `Editing: ${activeLayer.name}`;
@@ -409,7 +417,7 @@
             }
         }
 
-        // Pointer Dragging Handlers
+        // Pointer Dragging Handlers with Dynamic Scale Compensation
         function startDragging(e, canvas) {
             if (imageLayers.length === 0) return;
             
@@ -417,6 +425,7 @@
             if (!activeLayer) return;
 
             isDragging = true;
+            activeDragCanvas = canvas;
             
             const clientX = e.touches ? e.touches[0].clientX : e.clientX;
             const clientY = e.touches ? e.touches[0].clientY : e.clientY;
@@ -429,7 +438,7 @@
         }
 
         function handlePointerMove(e) {
-            if (!isDragging || !activeLayerId) return;
+            if (!isDragging || !activeLayerId || !activeDragCanvas) return;
             if (e.cancelable) e.preventDefault();
 
             const activeLayer = imageLayers.find(l => l.id === activeLayerId);
@@ -438,8 +447,13 @@
             const clientX = e.touches ? e.touches[0].clientX : e.clientX;
             const clientY = e.touches ? e.touches[0].clientY : e.clientY;
 
-            const deltaX = clientX - dragStartX;
-            const deltaY = clientY - dragStartY;
+            // Calculate display-to-pixel ratio so dragging matches mouse movements exactly
+            const rect = activeDragCanvas.getBoundingClientRect();
+            const scaleRatioX = activeDragCanvas.width / (rect.width || 1);
+            const scaleRatioY = activeDragCanvas.height / (rect.height || 1);
+
+            const deltaX = (clientX - dragStartX) * scaleRatioX;
+            const deltaY = (clientY - dragStartY) * scaleRatioY;
 
             activeLayer.x = Math.round(imgInitialX + deltaX);
             activeLayer.y = Math.round(imgInitialY + deltaY);
@@ -452,6 +466,7 @@
 
         function handlePointerUp() {
             isDragging = false;
+            activeDragCanvas = null;
         }
 
         function containsRTL(str) {
@@ -538,12 +553,12 @@
 
             pagesWords.forEach((lines, index) => {
                 const cardWrapper = document.createElement('div');
-                cardWrapper.className = 'flex flex-col items-center space-y-2';
+                cardWrapper.className = 'flex flex-col items-center space-y-2 max-h-full max-w-full';
 
                 const canvas = document.createElement('canvas');
                 canvas.width = w;
                 canvas.height = h;
-                canvas.className = 'canvas-shadow rounded-lg bg-slate-900 border border-slate-800' + (imageLayers.length > 0 ? ' draggable-canvas' : '');
+                canvas.className = 'preview-canvas canvas-shadow rounded-lg bg-slate-900 border border-slate-800' + (imageLayers.length > 0 ? ' draggable-canvas' : '');
 
                 canvas.addEventListener('mousedown', (e) => startDragging(e, canvas));
                 canvas.addEventListener('touchstart', (e) => startDragging(e, canvas), { passive: true });
@@ -551,7 +566,7 @@
                 drawCanvasContent(canvas, lines, w, h, font, fSize, fWidth, padding);
 
                 const labelRow = document.createElement('div');
-                labelRow.className = 'flex items-center justify-between w-full px-1';
+                labelRow.className = 'flex items-center justify-between w-full px-1 shrink-0';
 
                 const pageLabel = document.createElement('span');
                 pageLabel.className = 'text-xs text-slate-400 font-semibold';
