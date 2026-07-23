@@ -43,7 +43,6 @@
 </head>
 <body class="h-screen flex flex-col overflow-hidden select-none">
 
-    <!-- Header Navigation -->
     <header id="appHeader" class="bg-slate-900 border-b border-slate-800 shrink-0 z-30 shadow-lg">
         <div class="px-4 py-2.5 flex justify-between items-center">
             <div class="flex items-center space-x-2.5">
@@ -58,7 +57,6 @@
             </button>
         </div>
 
-        <!-- Mobile View Only: Accordion Header Tabs (< md) -->
         <div class="flex md:hidden border-t border-slate-800 bg-slate-950 text-xs font-semibold text-slate-300">
             <button onclick="toggleTab('tab-text')" class="tab-btn flex-1 py-2 text-center border-b-2 border-transparent" id="btn-tab-text">📝 Text</button>
             <button onclick="toggleTab('tab-style')" class="tab-btn flex-1 py-2 text-center border-b-2 border-transparent" id="btn-tab-style">🎨 Format</button>
@@ -66,14 +64,13 @@
             <button onclick="toggleTab('tab-layers')" class="tab-btn flex-1 py-2 text-center border-b-2 border-transparent" id="btn-tab-layers">🖼️ Layers</button>
         </div>
 
-        <!-- Mobile View Only: Accordion Panels (< md) -->
         <div class="md:hidden bg-slate-900/95 backdrop-blur-md">
             
             <div id="tab-text" class="accordion-content px-3 py-2 space-y-1.5 border-b border-slate-800">
                 <label class="block text-[10px] font-bold uppercase tracking-wider text-emerald-400">Status Text</label>
                 <textarea id="textInputMobile" rows="3" dir="auto" placeholder="Type or paste status text here..." class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-xs text-white resize-none"></textarea>
                 <p class="text-[10px] text-slate-400 leading-tight">
-                    • Auto-paginates when text fills card.<br>
+                    • Double Return key or <span class="text-emerald-400 font-mono font-bold">&&</span> adds line space.<br>
                     • Type <span class="text-emerald-400 font-mono font-bold">@@</span> for manual page break.
                 </p>
             </div>
@@ -215,17 +212,15 @@
         </div>
     </header>
 
-    <!-- Main Container -->
     <div class="flex flex-1 overflow-hidden">
         
-        <!-- Desktop Sidebar Controls (hidden on mobile, visible on md+) -->
         <aside class="hidden md:flex w-80 lg:w-96 bg-slate-900 border-r border-slate-800 p-5 overflow-y-auto shrink-0 flex-col space-y-6">
             
             <div class="space-y-2">
                 <label class="block text-xs font-bold uppercase tracking-wider text-emerald-400">1. Text Content</label>
                 <textarea id="textInputDesktop" rows="5" dir="auto" placeholder="Type or paste status text here..." class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 text-sm text-white focus:outline-none focus:border-emerald-500 transition resize-none"></textarea>
                 <p class="text-[11px] text-slate-400">
-                    • Auto-paginates when text fills card.<br>
+                    • Double Return key or <span class="text-emerald-400 font-mono font-bold">&&</span> adds line space.<br>
                     • Type <span class="text-emerald-400 font-mono font-bold">@@</span> for manual page break.
                 </p>
             </div>
@@ -367,7 +362,6 @@
 
         </aside>
 
-        <!-- Main Workspace Preview -->
         <main id="mainWorkspace" class="flex-1 bg-slate-950 p-2 md:p-6 flex flex-col items-center justify-start overflow-y-auto">
             <div id="pagesContainer" class="flex flex-col md:flex-row md:flex-wrap gap-6 justify-center items-center w-full py-2 pb-24 md:pb-2">
             </div>
@@ -762,7 +756,8 @@
             const ctx = tempCanvas.getContext('2d');
             ctx.font = font;
 
-            const rawText = getActiveText();
+            // Normalize && shortcuts to double return (\n\n)
+            const rawText = getActiveText().replace(/&&/g, '\n\n');
             const rawSections = rawText.split('@@');
             
             let pagesWords = [];
@@ -773,8 +768,18 @@
                 let currentLines = [];
                 let currentHeight = 0;
 
-                paragraphs.forEach((para, pIndex) => {
-                    if (para.trim() === '' && paragraphs.length === 1) return;
+                paragraphs.forEach((para) => {
+                    // Blank line (double return key)
+                    if (para.trim() === '') {
+                        if (currentHeight + lineHeight > maxDrawHeight && currentLines.length > 0) {
+                            pagesWords.push([...currentLines]);
+                            currentLines = [];
+                            currentHeight = 0;
+                        }
+                        currentLines.push('');
+                        currentHeight += lineHeight;
+                        return;
+                    }
 
                     const words = para.split(' ');
                     let currentLine = '';
@@ -805,10 +810,6 @@
                         }
                         currentLines.push(currentLine);
                         currentHeight += lineHeight;
-                    }
-
-                    if (pIndex < paragraphs.length - 1) {
-                        currentHeight += lineHeight * 0.4;
                     }
                 });
 
