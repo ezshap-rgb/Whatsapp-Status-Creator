@@ -52,9 +52,14 @@
                     <p id="pageCountDisplay" class="text-[10px] md:text-xs text-slate-400">Pages: 1</p>
                 </div>
             </div>
-            <button id="downloadAllBtn" onclick="exportAllPages()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5">
-                <span>📥 Export All</span>
-            </button>
+            <div class="flex items-center space-x-2">
+                <button id="templatesBtn" onclick="openTemplatesModal()" class="bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-emerald-500/40 px-2.5 md:px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5">
+                    <span>💾 Templates</span>
+                </button>
+                <button id="downloadAllBtn" onclick="exportAllPages()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5">
+                    <span>📥 Export All</span>
+                </button>
+            </div>
         </div>
 
         <div class="flex md:hidden border-t border-slate-800 bg-slate-950 text-xs font-semibold text-slate-300">
@@ -109,10 +114,58 @@
                     </div>
                     <button class="boldBtn px-2.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-xs font-bold text-slate-300 hover:bg-slate-700" onclick="toggleBold()">B</button>
                     <div class="flex bg-slate-800 border border-slate-700 rounded overflow-hidden">
-                        <button onclick="setAlignment('left')" class="px-2 py-0.5 hover:bg-slate-700 text-xs text-slate-300">Left</button>
-                        <button onclick="setAlignment('center')" class="px-2 py-0.5 hover:bg-slate-700 text-xs text-slate-300 border-x border-slate-700">Center</button>
-                        <button onclick="setAlignment('right')" class="px-2 py-0.5 hover:bg-slate-700 text-xs text-slate-300">Right</button>
+                        <button onclick="setAlignment('left')" data-align="left" class="alignBtn px-2 py-0.5 hover:bg-slate-700 text-xs text-slate-300">Left</button>
+                        <button onclick="setAlignment('center')" data-align="center" class="alignBtn px-2 py-0.5 hover:bg-slate-700 text-xs text-slate-300 border-x border-slate-700">Center</button>
+                        <button onclick="setAlignment('right')" data-align="right" class="alignBtn px-2 py-0.5 hover:bg-slate-700 text-xs text-slate-300">Right</button>
                     </div>
+                </div>
+
+                <div class="pt-1.5 border-t border-slate-800 space-y-1.5">
+                    <div class="flex items-center justify-between space-x-2">
+                        <span class="text-[10px] text-slate-400">Text Outline</span>
+                        <div class="flex items-center space-x-2 flex-1 max-w-[200px]">
+                            <input type="color" class="textStrokeColorInput w-5 h-5 rounded border-0 cursor-pointer bg-transparent shrink-0" value="#000000" onchange="syncTextStrokeColor(this.value)">
+                            <input type="range" class="textStrokeWidthInput flex-1" min="0" max="10" step="0.5" value="0" oninput="syncTextStrokeWidth(this.value)">
+                            <span class="textStrokeWidthValDisplay text-[10px] text-slate-300 w-7 text-right">0px</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-1.5 border-t border-slate-800 space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Text Position &amp; Box</span>
+                        <span class="text-[10px] text-slate-400">Box: <span class="mainTextWidthValDisplay text-slate-200">100%</span></span>
+                    </div>
+                    <div class="flex items-center space-x-2.5">
+                        <div class="grid grid-cols-3 gap-0.5 shrink-0 bg-slate-950 p-1 rounded border border-slate-800">
+                            <button onclick="snapMainText('left','top')" title="Top Left" class="w-6 h-6 text-[10px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">↖</button>
+                            <button onclick="snapMainText('center','top')" title="Top Center" class="w-6 h-6 text-[10px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">⬆</button>
+                            <button onclick="snapMainText('right','top')" title="Top Right" class="w-6 h-6 text-[10px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">↗</button>
+                            <button onclick="snapMainText('left','middle')" title="Middle Left" class="w-6 h-6 text-[10px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">⬅</button>
+                            <button onclick="snapMainText('center','middle')" title="Center" class="w-6 h-6 text-[10px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">⏺</button>
+                            <button onclick="snapMainText('right','middle')" title="Middle Right" class="w-6 h-6 text-[10px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">➡</button>
+                            <button onclick="snapMainText('left','bottom')" title="Bottom Left" class="w-6 h-6 text-[10px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">↙</button>
+                            <button onclick="snapMainText('center','bottom')" title="Bottom Center" class="w-6 h-6 text-[10px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">⬇</button>
+                            <button onclick="snapMainText('right','bottom')" title="Bottom Right" class="w-6 h-6 text-[10px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">↘</button>
+                        </div>
+                        <div class="flex-1 space-y-1">
+                            <div class="flex items-center space-x-1.5">
+                                <span class="text-[10px] text-slate-400 w-6">X%</span>
+                                <input type="range" class="mainTextXRange flex-1" min="0" max="100" value="50" oninput="syncMainTextX(this.value)">
+                                <input type="number" class="mainTextXInput w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[10px] text-white text-right" min="-50" max="150" value="50" oninput="syncMainTextX(this.value)" onblur="if(this.value===''){ syncMainTextX(50); }">
+                            </div>
+                            <div class="flex items-center space-x-1.5">
+                                <span class="text-[10px] text-slate-400 w-6">Y%</span>
+                                <input type="range" class="mainTextYRange flex-1" min="0" max="100" value="50" oninput="syncMainTextY(this.value)">
+                                <input type="number" class="mainTextYInput w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[10px] text-white text-right" min="-50" max="150" value="50" oninput="syncMainTextY(this.value)" onblur="if(this.value===''){ syncMainTextY(50); }">
+                            </div>
+                            <div class="flex items-center space-x-1.5">
+                                <span class="text-[10px] text-slate-400 w-6">W%</span>
+                                <input type="range" class="mainTextWidthRange flex-1" min="20" max="100" value="100" oninput="syncMainTextWidth(this.value)">
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-slate-500">Tip: Drag text or images directly on the canvas!</p>
                 </div>
             </div>
 
@@ -154,57 +207,196 @@
             </div>
 
             <div id="tab-layers" class="accordion-content px-3 py-2 space-y-2 border-b border-slate-800">
-                <div class="flex justify-between items-center">
-                    <span class="layerCountDisplay text-[10px] bg-slate-800 px-2 py-0.5 rounded text-slate-300">0 Layers</span>
-                    <label class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold py-1 px-2.5 rounded flex items-center space-x-1 cursor-pointer transition">
-                        <span>➕ Add Image</span>
-                        <input type="file" accept="image/*" multiple class="hidden" onchange="handleMultipleImageUpload(event)">
-                    </label>
+                <div class="flex justify-between items-center gap-1.5">
+                    <span class="layerCountDisplay text-[10px] bg-slate-800 px-2 py-0.5 rounded text-slate-300">1 Layer</span>
+                    <div class="flex items-center space-x-1.5">
+                        <label class="bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold py-1 px-2 rounded flex items-center space-x-1 cursor-pointer transition">
+                            <span>➕ Image</span>
+                            <input type="file" accept="image/*" multiple class="hidden" onchange="handleMultipleImageUpload(event)">
+                        </label>
+                        <button onclick="addTextLayer()" class="bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold py-1 px-2 rounded flex items-center space-x-1 transition">
+                            <span>➕ Text</span>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="layerListContainer space-y-1 max-h-24 overflow-y-auto pr-1"></div>
 
-                <div class="selectedLayerControls hidden space-y-2 pt-1 border-t border-slate-800">
+                <div class="selectedLayerControls hidden space-y-2 pt-1.5 border-t border-slate-800">
                     <div class="flex items-center justify-between">
                         <span class="activeLayerTitle text-[11px] font-bold text-slate-300 truncate max-w-[160px]">Selected Layer</span>
                         <div class="flex space-x-1">
                             <button onclick="moveLayerUp()" title="Move Forward" class="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 rounded text-slate-300 text-[10px]">⬆️</button>
                             <button onclick="moveLayerDown()" title="Move Backward" class="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 rounded text-slate-300 text-[10px]">⬇️</button>
-                            <button onclick="deleteActiveLayer()" title="Delete Layer" class="px-2 py-0.5 bg-slate-800 hover:bg-red-900 rounded text-red-400 text-[10px]">🗑️</button>
+                            <button onclick="deleteActiveLayer()" title="Delete Layer" class="deleteLayerBtn px-2 py-0.5 bg-slate-800 hover:bg-red-900 rounded text-red-400 text-[10px]">🗑️</button>
                         </div>
                     </div>
 
-                    <div>
-                        <div class="flex justify-between items-center text-[10px] text-slate-400 mb-0.5">
-                            <span>Scale</span>
-                            <div class="flex items-center space-x-1">
-                                <input type="number" class="numImgScale w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[10px] text-white text-right" min="10" max="300" value="100" oninput="updateActiveLayer('scale', this.value)" onblur="if(this.value===''){ updateActiveLayer('scale', 100); }">
-                                <span>%</span>
+                    <div class="space-y-1.5 bg-slate-950/60 p-2 rounded border border-slate-800">
+                        <div class="flex justify-between items-center text-[10px]">
+                            <span class="font-bold uppercase tracking-wider text-emerald-400">Position &amp; Layout</span>
+                            <span class="layerPosPxDisplay text-slate-400 font-mono">X: 250px • Y: 250px</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <div class="grid grid-cols-3 gap-0.5 shrink-0 bg-slate-900 p-1 rounded border border-slate-800">
+                                <button onclick="snapActiveLayer('left','top')" title="Top Left" class="w-6 h-6 text-[10px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">↖</button>
+                                <button onclick="snapActiveLayer('center','top')" title="Top Center" class="w-6 h-6 text-[10px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">⬆</button>
+                                <button onclick="snapActiveLayer('right','top')" title="Top Right" class="w-6 h-6 text-[10px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">↗</button>
+                                <button onclick="snapActiveLayer('left','middle')" title="Middle Left" class="w-6 h-6 text-[10px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">⬅</button>
+                                <button onclick="snapActiveLayer('center','middle')" title="Center" class="w-6 h-6 text-[10px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">⏺</button>
+                                <button onclick="snapActiveLayer('right','middle')" title="Middle Right" class="w-6 h-6 text-[10px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">➡</button>
+                                <button onclick="snapActiveLayer('left','bottom')" title="Bottom Left" class="w-6 h-6 text-[10px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">↙</button>
+                                <button onclick="snapActiveLayer('center','bottom')" title="Bottom Center" class="w-6 h-6 text-[10px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">⬇</button>
+                                <button onclick="snapActiveLayer('right','bottom')" title="Bottom Right" class="w-6 h-6 text-[10px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">↘</button>
+                            </div>
+                            <div class="flex-1 space-y-1">
+                                <div class="flex items-center space-x-1.5">
+                                    <span class="text-[10px] text-slate-400 w-6">X%</span>
+                                    <input type="range" class="layerPosXRange flex-1" min="0" max="100" value="50" oninput="updateActiveLayer('cx', this.value)">
+                                    <input type="number" class="numLayerPosX w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[10px] text-white text-right" min="-50" max="150" value="50" oninput="updateActiveLayer('cx', this.value)" onblur="if(this.value===''){ updateActiveLayer('cx', 50); }">
+                                </div>
+                                <div class="flex items-center space-x-1.5">
+                                    <span class="text-[10px] text-slate-400 w-6">Y%</span>
+                                    <input type="range" class="layerPosYRange flex-1" min="0" max="100" value="50" oninput="updateActiveLayer('cy', this.value)">
+                                    <input type="number" class="numLayerPosY w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[10px] text-white text-right" min="-50" max="150" value="50" oninput="updateActiveLayer('cy', this.value)" onblur="if(this.value===''){ updateActiveLayer('cy', 50); }">
+                                </div>
                             </div>
                         </div>
-                        <input type="range" class="imgScaleRange w-full" min="10" max="300" value="100" oninput="updateActiveLayer('scale', this.value)">
                     </div>
 
-                    <div>
-                        <div class="flex justify-between items-center text-[10px] text-slate-400 mb-0.5">
-                            <span>Opacity</span>
-                            <div class="flex items-center space-x-1">
-                                <input type="number" class="numImgOpacity w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[10px] text-white text-right" min="0" max="100" value="100" oninput="updateActiveLayer('opacity', this.value)" onblur="if(this.value===''){ updateActiveLayer('opacity', 100); }">
-                                <span>%</span>
+                    <div class="imageLayerOnlyControls space-y-2">
+                        <div>
+                            <div class="flex justify-between items-center text-[10px] text-slate-400 mb-0.5">
+                                <span>Scale</span>
+                                <div class="flex items-center space-x-1">
+                                    <input type="number" class="numImgScale w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[10px] text-white text-right" min="10" max="300" value="100" oninput="updateActiveLayer('scale', this.value)" onblur="if(this.value===''){ updateActiveLayer('scale', 100); }">
+                                    <span>%</span>
+                                </div>
                             </div>
+                            <input type="range" class="imgScaleRange w-full" min="10" max="300" value="100" oninput="updateActiveLayer('scale', this.value)">
                         </div>
-                        <input type="range" class="imgOpacityRange w-full" min="0" max="100" value="100" oninput="updateActiveLayer('opacity', this.value)">
+
+                        <div>
+                            <div class="flex justify-between items-center text-[10px] text-slate-400 mb-0.5">
+                                <span>Opacity</span>
+                                <div class="flex items-center space-x-1">
+                                    <input type="number" class="numImgOpacity w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[10px] text-white text-right" min="0" max="100" value="100" oninput="updateActiveLayer('opacity', this.value)" onblur="if(this.value===''){ updateActiveLayer('opacity', 100); }">
+                                    <span>%</span>
+                                </div>
+                            </div>
+                            <input type="range" class="imgOpacityRange w-full" min="0" max="100" value="100" oninput="updateActiveLayer('opacity', this.value)">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between items-center text-[10px] text-slate-400 mb-0.5">
+                                <span>Rotation</span>
+                                <div class="flex items-center space-x-1">
+                                    <input type="number" class="numImgRotation w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[10px] text-white text-right" min="0" max="360" value="0" oninput="updateActiveLayer('rotation', this.value)" onblur="if(this.value===''){ updateActiveLayer('rotation', 0); }">
+                                    <span>°</span>
+                                </div>
+                            </div>
+                            <input type="range" class="imgRotationRange w-full" min="0" max="360" value="0" oninput="updateActiveLayer('rotation', this.value)">
+                        </div>
                     </div>
 
-                    <div>
-                        <div class="flex justify-between items-center text-[10px] text-slate-400 mb-0.5">
-                            <span>Rotation</span>
-                            <div class="flex items-center space-x-1">
-                                <input type="number" class="numImgRotation w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[10px] text-white text-right" min="0" max="360" value="0" oninput="updateActiveLayer('rotation', this.value)" onblur="if(this.value===''){ updateActiveLayer('rotation', 0); }">
-                                <span>°</span>
+                    <div class="mainTextOnlyControls hidden space-y-2">
+                        <div>
+                            <div class="flex justify-between items-center text-[10px] text-slate-400 mb-0.5">
+                                <span>Box Width</span>
+                                <div class="flex items-center space-x-1">
+                                    <input type="number" class="numMainTextWidth w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[10px] text-white text-right" min="20" max="100" value="100" oninput="syncMainTextWidth(this.value)" onblur="if(this.value===''){ syncMainTextWidth(100); }">
+                                    <span>%</span>
+                                </div>
+                            </div>
+                            <input type="range" class="mainTextWidthRange w-full" min="20" max="100" value="100" oninput="syncMainTextWidth(this.value)">
+                        </div>
+                        <div>
+                            <div class="flex justify-between items-center text-[10px] text-slate-400 mb-0.5">
+                                <span>Rotation</span>
+                                <div class="flex items-center space-x-1">
+                                    <input type="number" class="numMainTextRot w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[10px] text-white text-right" min="0" max="360" value="0" oninput="syncMainTextRotation(this.value)" onblur="if(this.value===''){ syncMainTextRotation(0); }">
+                                    <span>°</span>
+                                </div>
+                            </div>
+                            <input type="range" class="mainTextRotRange w-full" min="0" max="360" value="0" oninput="syncMainTextRotation(this.value)">
+                        </div>
+                        <div class="flex items-center justify-between space-x-2">
+                            <span class="text-[10px] text-slate-400">Outline</span>
+                            <div class="flex items-center space-x-2 flex-1 max-w-[180px]">
+                                <input type="color" class="textStrokeColorInput w-5 h-5 rounded border-0 cursor-pointer bg-transparent shrink-0" value="#000000" onchange="syncTextStrokeColor(this.value)">
+                                <input type="range" class="textStrokeWidthInput flex-1" min="0" max="10" step="0.5" value="0" oninput="syncTextStrokeWidth(this.value)">
+                                <span class="textStrokeWidthValDisplay text-[10px] text-slate-300 w-7 text-right">0px</span>
                             </div>
                         </div>
-                        <input type="range" class="imgRotationRange w-full" min="0" max="360" value="0" oninput="updateActiveLayer('rotation', this.value)">
+                    </div>
+
+                    <div class="extraTextOnlyControls hidden space-y-2">
+                        <textarea class="extraTextContent w-full bg-slate-800 border border-slate-700 rounded p-1.5 text-xs text-white resize-none" rows="2" dir="auto" placeholder="Meme caption text..." oninput="updateExtraTextLayer('text', this.value)"></textarea>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <select class="extraTextFontSelect w-full bg-slate-800 border border-slate-700 rounded p-1 text-[11px] text-white" onchange="updateExtraTextLayer('fontFamily', this.value)">
+                                <optgroup label="Hebrew & Universal">
+                                    <option value="Rubik">Rubik (רוביק)</option>
+                                    <option value="Heebo">Heebo (היבו)</option>
+                                    <option value="Alef">Alef (אלף)</option>
+                                    <option value="Varela Round">Varela Round</option>
+                                    <option value="Frank Ruhl Libre">Frank Ruhl</option>
+                                </optgroup>
+                                <optgroup label="English / Latin">
+                                    <option value="Inter">Inter</option>
+                                    <option value="Roboto">Roboto</option>
+                                    <option value="Lora">Lora</option>
+                                    <option value="Caveat">Caveat</option>
+                                    <option value="Montserrat">Montserrat</option>
+                                </optgroup>
+                            </select>
+                            <input type="number" class="extraTextFontSize w-full bg-slate-800 border border-slate-700 rounded p-1 text-[11px] text-white" min="10" max="120" value="36" oninput="updateExtraTextLayer('fontSize', this.value)" onblur="if(this.value===''){ updateExtraTextLayer('fontSize', 36); }">
+                        </div>
+                        <div class="flex items-center justify-between space-x-1.5">
+                            <div class="flex items-center space-x-1">
+                                <span class="text-[10px] text-slate-400">Fill:</span>
+                                <input type="color" class="extraTextColor w-5 h-5 rounded border-0 cursor-pointer bg-transparent" value="#ffffff" onchange="updateExtraTextLayer('textColor', this.value)">
+                            </div>
+                            <button class="extraTextBoldBtn px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-[11px] font-bold text-slate-300" onclick="toggleExtraTextBold()">B</button>
+                            <div class="flex bg-slate-800 border border-slate-700 rounded overflow-hidden">
+                                <button onclick="setExtraTextAlign('left')" data-align="left" class="extraTextAlignBtn px-1.5 py-0.5 text-[10px] text-slate-300">L</button>
+                                <button onclick="setExtraTextAlign('center')" data-align="center" class="extraTextAlignBtn px-1.5 py-0.5 text-[10px] text-slate-300 border-x border-slate-700">C</button>
+                                <button onclick="setExtraTextAlign('right')" data-align="right" class="extraTextAlignBtn px-1.5 py-0.5 text-[10px] text-slate-300">R</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between space-x-2">
+                            <span class="text-[10px] text-slate-400">Outline</span>
+                            <div class="flex items-center space-x-2 flex-1 max-w-[180px]">
+                                <input type="color" class="extraTextStrokeColor w-5 h-5 rounded border-0 cursor-pointer bg-transparent shrink-0" value="#000000" onchange="updateExtraTextLayer('strokeColor', this.value)">
+                                <input type="range" class="extraTextStrokeWidth flex-1" min="0" max="10" step="0.5" value="4" oninput="updateExtraTextLayer('strokeWidth', this.value)">
+                                <span class="extraTextStrokeWidthValDisplay text-[10px] text-slate-300 w-7 text-right">4px</span>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between items-center text-[10px] text-slate-400 mb-0.5">
+                                <span>Box Width</span>
+                                <div class="flex items-center space-x-1">
+                                    <input type="number" class="numExtraTextBoxWidth w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[10px] text-white text-right" min="15" max="100" value="85" oninput="updateExtraTextLayer('boxWidth', this.value)" onblur="if(this.value===''){ updateExtraTextLayer('boxWidth', 85); }">
+                                    <span>%</span>
+                                </div>
+                            </div>
+                            <input type="range" class="extraTextBoxWidthRange w-full" min="15" max="100" value="85" oninput="updateExtraTextLayer('boxWidth', this.value)">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <div class="flex justify-between text-[10px] text-slate-400 mb-0.5">
+                                    <span>Opacity</span>
+                                    <span class="extraTextOpacityValDisplay">100%</span>
+                                </div>
+                                <input type="range" class="extraTextOpacityRange w-full" min="0" max="100" value="100" oninput="updateExtraTextLayer('opacity', this.value)">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[10px] text-slate-400 mb-0.5">
+                                    <span>Rotation</span>
+                                    <span class="extraTextRotationValDisplay">0°</span>
+                                </div>
+                                <input type="range" class="extraTextRotationRange w-full" min="0" max="360" value="0" oninput="updateExtraTextLayer('rotation', this.value)">
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -263,10 +455,58 @@
                     <button class="boldBtn px-3 py-1.5 bg-slate-800 border border-slate-700 rounded text-xs font-bold text-slate-300 hover:bg-slate-700" onclick="toggleBold()">B</button>
                     
                     <div class="flex bg-slate-800 border border-slate-700 rounded overflow-hidden">
-                        <button onclick="setAlignment('left')" class="px-2 py-1 hover:bg-slate-700 text-xs text-slate-300">Left</button>
-                        <button onclick="setAlignment('center')" class="px-2 py-1 hover:bg-slate-700 text-xs text-slate-300 border-x border-slate-700">Center</button>
-                        <button onclick="setAlignment('right')" class="px-2 py-1 hover:bg-slate-700 text-xs text-slate-300">Right</button>
+                        <button onclick="setAlignment('left')" data-align="left" class="alignBtn px-2 py-1 hover:bg-slate-700 text-xs text-slate-300">Left</button>
+                        <button onclick="setAlignment('center')" data-align="center" class="alignBtn px-2 py-1 hover:bg-slate-700 text-xs text-slate-300 border-x border-slate-700">Center</button>
+                        <button onclick="setAlignment('right')" data-align="right" class="alignBtn px-2 py-1 hover:bg-slate-700 text-xs text-slate-300">Right</button>
                     </div>
+                </div>
+
+                <div class="pt-2 border-t border-slate-800 space-y-2">
+                    <div class="flex items-center justify-between space-x-2">
+                        <span class="text-xs text-slate-400">Text Outline</span>
+                        <div class="flex items-center space-x-2 flex-1 max-w-[180px]">
+                            <input type="color" class="textStrokeColorInput w-6 h-6 rounded border-0 cursor-pointer bg-transparent shrink-0" value="#000000" onchange="syncTextStrokeColor(this.value)">
+                            <input type="range" class="textStrokeWidthInput flex-1" min="0" max="10" step="0.5" value="0" oninput="syncTextStrokeWidth(this.value)">
+                            <span class="textStrokeWidthValDisplay text-[11px] text-slate-300 w-8 text-right">0px</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-2 border-t border-slate-800 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Text Position &amp; Box</span>
+                        <span class="text-[11px] text-slate-400">Box: <span class="mainTextWidthValDisplay text-slate-200">100%</span></span>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <div class="grid grid-cols-3 gap-1 shrink-0 bg-slate-900 p-1 rounded border border-slate-700">
+                            <button onclick="snapMainText('left','top')" title="Top Left" class="w-6 h-6 text-[11px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">↖</button>
+                            <button onclick="snapMainText('center','top')" title="Top Center" class="w-6 h-6 text-[11px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">⬆</button>
+                            <button onclick="snapMainText('right','top')" title="Top Right" class="w-6 h-6 text-[11px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">↗</button>
+                            <button onclick="snapMainText('left','middle')" title="Middle Left" class="w-6 h-6 text-[11px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">⬅</button>
+                            <button onclick="snapMainText('center','middle')" title="Center" class="w-6 h-6 text-[11px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">⏺</button>
+                            <button onclick="snapMainText('right','middle')" title="Middle Right" class="w-6 h-6 text-[11px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">➡</button>
+                            <button onclick="snapMainText('left','bottom')" title="Bottom Left" class="w-6 h-6 text-[11px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">↙</button>
+                            <button onclick="snapMainText('center','bottom')" title="Bottom Center" class="w-6 h-6 text-[11px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">⬇</button>
+                            <button onclick="snapMainText('right','bottom')" title="Bottom Right" class="w-6 h-6 text-[11px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">↘</button>
+                        </div>
+                        <div class="flex-1 space-y-1.5">
+                            <div class="flex items-center space-x-1.5">
+                                <span class="text-[11px] text-slate-400 w-6">X%</span>
+                                <input type="range" class="mainTextXRange flex-1" min="0" max="100" value="50" oninput="syncMainTextX(this.value)">
+                                <input type="number" class="mainTextXInput w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[11px] text-white text-right" min="-50" max="150" value="50" oninput="syncMainTextX(this.value)" onblur="if(this.value===''){ syncMainTextX(50); }">
+                            </div>
+                            <div class="flex items-center space-x-1.5">
+                                <span class="text-[11px] text-slate-400 w-6">Y%</span>
+                                <input type="range" class="mainTextYRange flex-1" min="0" max="100" value="50" oninput="syncMainTextY(this.value)">
+                                <input type="number" class="mainTextYInput w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[11px] text-white text-right" min="-50" max="150" value="50" oninput="syncMainTextY(this.value)" onblur="if(this.value===''){ syncMainTextY(50); }">
+                            </div>
+                            <div class="flex items-center space-x-1.5">
+                                <span class="text-[11px] text-slate-400 w-6">W%</span>
+                                <input type="range" class="mainTextWidthRange flex-1" min="20" max="100" value="100" oninput="syncMainTextWidth(this.value)">
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-slate-500">Tip: Drag text or images directly on the canvas!</p>
                 </div>
             </div>
 
@@ -310,52 +550,200 @@
 
             <div class="space-y-3 bg-slate-800/50 p-3.5 rounded-xl border border-slate-800">
                 <div class="flex justify-between items-center">
-                    <label class="block text-xs font-bold uppercase tracking-wider text-emerald-400">4. Image Layers</label>
-                    <span class="layerCountDisplay text-[10px] bg-slate-700 px-2 py-0.5 rounded-full text-slate-300">0 Layers</span>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-emerald-400">4. Layers &amp; Layout</label>
+                    <span class="layerCountDisplay text-[10px] bg-slate-700 px-2 py-0.5 rounded-full text-slate-300">1 Layer</span>
                 </div>
 
-                <div>
-                    <label class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold py-2 px-3 rounded-lg flex items-center justify-center space-x-2 cursor-pointer transition">
-                        <span>➕ Add Image Layer</span>
+                <div class="grid grid-cols-2 gap-2">
+                    <label class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold py-2 px-2.5 rounded-lg flex items-center justify-center space-x-1.5 cursor-pointer transition">
+                        <span>➕ Add Image</span>
                         <input type="file" accept="image/*" multiple class="hidden" onchange="handleMultipleImageUpload(event)">
                     </label>
+                    <button onclick="addTextLayer()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold py-2 px-2.5 rounded-lg flex items-center justify-center space-x-1.5 transition">
+                        <span>➕ Add Text</span>
+                    </button>
                 </div>
 
-                <div class="layerListContainer space-y-1.5 max-h-36 overflow-y-auto pr-1"></div>
+                <div class="layerListContainer space-y-1.5 max-h-40 overflow-y-auto pr-1"></div>
 
                 <div class="selectedLayerControls hidden space-y-3 pt-3 border-t border-slate-800">
                     <div class="flex items-center justify-between">
-                        <span class="activeLayerTitle text-xs font-bold text-slate-300">Selected Layer</span>
+                        <span class="activeLayerTitle text-xs font-bold text-slate-300 truncate max-w-[180px]">Selected Layer</span>
                         
                         <div class="flex space-x-1">
                             <button onclick="moveLayerUp()" title="Move Forward" class="p-1 bg-slate-800 hover:bg-slate-700 rounded text-slate-300 text-xs">⬆️</button>
                             <button onclick="moveLayerDown()" title="Move Backward" class="p-1 bg-slate-800 hover:bg-slate-700 rounded text-slate-300 text-xs">⬇️</button>
-                            <button onclick="deleteActiveLayer()" title="Delete Layer" class="p-1 bg-slate-800 hover:bg-red-900 rounded text-red-400 text-xs">🗑️</button>
+                            <button onclick="deleteActiveLayer()" title="Delete Layer" class="deleteLayerBtn p-1 bg-slate-800 hover:bg-red-900 rounded text-red-400 text-xs">🗑️</button>
                         </div>
                     </div>
 
-                    <div>
-                        <div class="flex justify-between text-xs text-slate-400 mb-1">
-                            <span>Scale</span>
-                            <span class="imgScaleValDisplay">100%</span>
+                    <div class="space-y-2 bg-slate-900/70 p-2.5 rounded-lg border border-slate-800">
+                        <div class="flex justify-between items-center text-[11px]">
+                            <span class="font-bold uppercase tracking-wider text-emerald-400">Position &amp; Layout</span>
+                            <span class="layerPosPxDisplay text-slate-400 font-mono text-[10px]">X: 250px • Y: 250px</span>
                         </div>
-                        <input type="range" class="imgScaleRange w-full" min="10" max="300" value="100" oninput="updateActiveLayer('scale', this.value)">
+                        <div class="flex items-center space-x-2.5">
+                            <div class="grid grid-cols-3 gap-1 shrink-0 bg-slate-950 p-1 rounded border border-slate-800">
+                                <button onclick="snapActiveLayer('left','top')" title="Top Left" class="w-6 h-6 text-[11px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">↖</button>
+                                <button onclick="snapActiveLayer('center','top')" title="Top Center" class="w-6 h-6 text-[11px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">⬆</button>
+                                <button onclick="snapActiveLayer('right','top')" title="Top Right" class="w-6 h-6 text-[11px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">↗</button>
+                                <button onclick="snapActiveLayer('left','middle')" title="Middle Left" class="w-6 h-6 text-[11px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">⬅</button>
+                                <button onclick="snapActiveLayer('center','middle')" title="Center" class="w-6 h-6 text-[11px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">⏺</button>
+                                <button onclick="snapActiveLayer('right','middle')" title="Middle Right" class="w-6 h-6 text-[11px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">➡</button>
+                                <button onclick="snapActiveLayer('left','bottom')" title="Bottom Left" class="w-6 h-6 text-[11px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">↙</button>
+                                <button onclick="snapActiveLayer('center','bottom')" title="Bottom Center" class="w-6 h-6 text-[11px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">⬇</button>
+                                <button onclick="snapActiveLayer('right','bottom')" title="Bottom Right" class="w-6 h-6 text-[11px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">↘</button>
+                            </div>
+                            <div class="flex-1 space-y-1.5">
+                                <div class="flex items-center space-x-1.5">
+                                    <span class="text-[11px] text-slate-400 w-6">X%</span>
+                                    <input type="range" class="layerPosXRange flex-1" min="0" max="100" value="50" oninput="updateActiveLayer('cx', this.value)">
+                                    <input type="number" class="numLayerPosX w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[11px] text-white text-right" min="-50" max="150" value="50" oninput="updateActiveLayer('cx', this.value)" onblur="if(this.value===''){ updateActiveLayer('cx', 50); }">
+                                </div>
+                                <div class="flex items-center space-x-1.5">
+                                    <span class="text-[11px] text-slate-400 w-6">Y%</span>
+                                    <input type="range" class="layerPosYRange flex-1" min="0" max="100" value="50" oninput="updateActiveLayer('cy', this.value)">
+                                    <input type="number" class="numLayerPosY w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[11px] text-white text-right" min="-50" max="150" value="50" oninput="updateActiveLayer('cy', this.value)" onblur="if(this.value===''){ updateActiveLayer('cy', 50); }">
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
-                    <div>
-                        <div class="flex justify-between text-xs text-slate-400 mb-1">
-                            <span>Opacity</span>
-                            <span class="imgOpacityValDisplay">100%</span>
+                    <div class="imageLayerOnlyControls space-y-2.5">
+                        <div>
+                            <div class="flex justify-between items-center text-xs text-slate-400 mb-1">
+                                <span>Scale</span>
+                                <div class="flex items-center space-x-1">
+                                    <input type="number" class="numImgScale w-14 bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 text-xs text-white text-right" min="10" max="300" value="100" oninput="updateActiveLayer('scale', this.value)" onblur="if(this.value===''){ updateActiveLayer('scale', 100); }">
+                                    <span>%</span>
+                                </div>
+                            </div>
+                            <input type="range" class="imgScaleRange w-full" min="10" max="300" value="100" oninput="updateActiveLayer('scale', this.value)">
                         </div>
-                        <input type="range" class="imgOpacityRange w-full" min="0" max="100" value="100" oninput="updateActiveLayer('opacity', this.value)">
+
+                        <div>
+                            <div class="flex justify-between items-center text-xs text-slate-400 mb-1">
+                                <span>Opacity</span>
+                                <div class="flex items-center space-x-1">
+                                    <input type="number" class="numImgOpacity w-14 bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 text-xs text-white text-right" min="0" max="100" value="100" oninput="updateActiveLayer('opacity', this.value)" onblur="if(this.value===''){ updateActiveLayer('opacity', 100); }">
+                                    <span>%</span>
+                                </div>
+                            </div>
+                            <input type="range" class="imgOpacityRange w-full" min="0" max="100" value="100" oninput="updateActiveLayer('opacity', this.value)">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between items-center text-xs text-slate-400 mb-1">
+                                <span>Rotation</span>
+                                <div class="flex items-center space-x-1">
+                                    <input type="number" class="numImgRotation w-14 bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 text-xs text-white text-right" min="0" max="360" value="0" oninput="updateActiveLayer('rotation', this.value)" onblur="if(this.value===''){ updateActiveLayer('rotation', 0); }">
+                                    <span>°</span>
+                                </div>
+                            </div>
+                            <input type="range" class="imgRotationRange w-full" min="0" max="360" value="0" oninput="updateActiveLayer('rotation', this.value)">
+                        </div>
                     </div>
 
-                    <div>
-                        <div class="flex justify-between text-xs text-slate-400 mb-1">
-                            <span>Rotation</span>
-                            <span class="imgRotationValDisplay">0°</span>
+                    <div class="mainTextOnlyControls hidden space-y-2.5">
+                        <div>
+                            <div class="flex justify-between items-center text-xs text-slate-400 mb-1">
+                                <span>Box Width</span>
+                                <div class="flex items-center space-x-1">
+                                    <input type="number" class="numMainTextWidth w-14 bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 text-xs text-white text-right" min="20" max="100" value="100" oninput="syncMainTextWidth(this.value)" onblur="if(this.value===''){ syncMainTextWidth(100); }">
+                                    <span>%</span>
+                                </div>
+                            </div>
+                            <input type="range" class="mainTextWidthRange w-full" min="20" max="100" value="100" oninput="syncMainTextWidth(this.value)">
                         </div>
-                        <input type="range" class="imgRotationRange w-full" min="0" max="360" value="0" oninput="updateActiveLayer('rotation', this.value)">
+
+                        <div>
+                            <div class="flex justify-between items-center text-xs text-slate-400 mb-1">
+                                <span>Rotation</span>
+                                <div class="flex items-center space-x-1">
+                                    <input type="number" class="numMainTextRot w-14 bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 text-xs text-white text-right" min="0" max="360" value="0" oninput="syncMainTextRotation(this.value)" onblur="if(this.value===''){ syncMainTextRotation(0); }">
+                                    <span>°</span>
+                                </div>
+                            </div>
+                            <input type="range" class="mainTextRotRange w-full" min="0" max="360" value="0" oninput="syncMainTextRotation(this.value)">
+                        </div>
+
+                        <div class="flex items-center justify-between space-x-2">
+                            <span class="text-xs text-slate-400">Outline</span>
+                            <div class="flex items-center space-x-2 flex-1 max-w-[180px]">
+                                <input type="color" class="textStrokeColorInput w-6 h-6 rounded border-0 cursor-pointer bg-transparent shrink-0" value="#000000" onchange="syncTextStrokeColor(this.value)">
+                                <input type="range" class="textStrokeWidthInput flex-1" min="0" max="10" step="0.5" value="0" oninput="syncTextStrokeWidth(this.value)">
+                                <span class="textStrokeWidthValDisplay text-[11px] text-slate-300 w-8 text-right">0px</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="extraTextOnlyControls hidden space-y-2.5">
+                        <textarea class="extraTextContent w-full bg-slate-800 border border-slate-700 rounded p-2 text-xs text-white resize-none" rows="2" dir="auto" placeholder="Meme caption text..." oninput="updateExtraTextLayer('text', this.value)"></textarea>
+                        <div class="grid grid-cols-2 gap-2">
+                            <select class="extraTextFontSelect w-full bg-slate-800 border border-slate-700 rounded p-1.5 text-xs text-white" onchange="updateExtraTextLayer('fontFamily', this.value)">
+                                <optgroup label="Hebrew & Universal">
+                                    <option value="Rubik">Rubik (רוביק)</option>
+                                    <option value="Heebo">Heebo (היבו)</option>
+                                    <option value="Alef">Alef (אלף)</option>
+                                    <option value="Varela Round">Varela Round</option>
+                                    <option value="Frank Ruhl Libre">Frank Ruhl</option>
+                                </optgroup>
+                                <optgroup label="English / Latin">
+                                    <option value="Inter">Inter</option>
+                                    <option value="Roboto">Roboto</option>
+                                    <option value="Lora">Lora</option>
+                                    <option value="Caveat">Caveat</option>
+                                    <option value="Montserrat">Montserrat</option>
+                                </optgroup>
+                            </select>
+                            <input type="number" class="extraTextFontSize w-full bg-slate-800 border border-slate-700 rounded p-1.5 text-xs text-white" min="10" max="120" value="36" oninput="updateExtraTextLayer('fontSize', this.value)" onblur="if(this.value===''){ updateExtraTextLayer('fontSize', 36); }">
+                        </div>
+                        <div class="flex items-center justify-between space-x-2">
+                            <div class="flex items-center space-x-1.5">
+                                <span class="text-xs text-slate-400">Fill:</span>
+                                <input type="color" class="extraTextColor w-6 h-6 rounded border-0 cursor-pointer bg-transparent" value="#ffffff" onchange="updateExtraTextLayer('textColor', this.value)">
+                            </div>
+                            <button class="extraTextBoldBtn px-2.5 py-1 bg-slate-800 border border-slate-700 rounded text-xs font-bold text-slate-300" onclick="toggleExtraTextBold()">B</button>
+                            <div class="flex bg-slate-800 border border-slate-700 rounded overflow-hidden">
+                                <button onclick="setExtraTextAlign('left')" data-align="left" class="extraTextAlignBtn px-2 py-1 text-[11px] text-slate-300">L</button>
+                                <button onclick="setExtraTextAlign('center')" data-align="center" class="extraTextAlignBtn px-2 py-1 text-[11px] text-slate-300 border-x border-slate-700">C</button>
+                                <button onclick="setExtraTextAlign('right')" data-align="right" class="extraTextAlignBtn px-2 py-1 text-[11px] text-slate-300">R</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between space-x-2">
+                            <span class="text-xs text-slate-400">Outline</span>
+                            <div class="flex items-center space-x-2 flex-1 max-w-[180px]">
+                                <input type="color" class="extraTextStrokeColor w-6 h-6 rounded border-0 cursor-pointer bg-transparent shrink-0" value="#000000" onchange="updateExtraTextLayer('strokeColor', this.value)">
+                                <input type="range" class="extraTextStrokeWidth flex-1" min="0" max="10" step="0.5" value="4" oninput="updateExtraTextLayer('strokeWidth', this.value)">
+                                <span class="extraTextStrokeWidthValDisplay text-[11px] text-slate-300 w-8 text-right">4px</span>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between items-center text-xs text-slate-400 mb-1">
+                                <span>Box Width</span>
+                                <div class="flex items-center space-x-1">
+                                    <input type="number" class="numExtraTextBoxWidth w-14 bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 text-xs text-white text-right" min="15" max="100" value="85" oninput="updateExtraTextLayer('boxWidth', this.value)" onblur="if(this.value===''){ updateExtraTextLayer('boxWidth', 85); }">
+                                    <span>%</span>
+                                </div>
+                            </div>
+                            <input type="range" class="extraTextBoxWidthRange w-full" min="15" max="100" value="85" oninput="updateExtraTextLayer('boxWidth', this.value)">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <div class="flex justify-between text-xs text-slate-400 mb-1">
+                                    <span>Opacity</span>
+                                    <span class="extraTextOpacityValDisplay">100%</span>
+                                </div>
+                                <input type="range" class="extraTextOpacityRange w-full" min="0" max="100" value="100" oninput="updateExtraTextLayer('opacity', this.value)">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs text-slate-400 mb-1">
+                                    <span>Rotation</span>
+                                    <span class="extraTextRotationValDisplay">0°</span>
+                                </div>
+                                <input type="range" class="extraTextRotationRange w-full" min="0" max="360" value="0" oninput="updateExtraTextLayer('rotation', this.value)">
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -368,12 +756,62 @@
         </main>
     </div>
 
+    <!-- Templates & Saved Creations Modal -->
+    <div id="templatesModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 md:p-6" onclick="if(event.target === this) closeTemplatesModal()">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden">
+            <div class="px-4 md:px-5 py-3.5 border-b border-slate-800 flex items-center justify-between shrink-0">
+                <div>
+                    <h2 class="text-sm md:text-base font-bold text-white flex items-center space-x-2">
+                        <span>💾</span>
+                        <span>Saved Creations &amp; Templates</span>
+                    </h2>
+                    <p id="activeTemplateBadge" class="text-[11px] text-slate-400 mt-0.5">Save your layout, styles, text, and images for reuse</p>
+                </div>
+                <button onclick="closeTemplatesModal()" class="text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-lg px-2.5 py-1 text-xs font-semibold transition">✕ Close</button>
+            </div>
+
+            <div class="p-4 md:p-5 overflow-y-auto space-y-5 flex-1">
+                <div class="bg-slate-800/60 border border-slate-700/80 rounded-xl p-3.5 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Save Current Creation</span>
+                        <div class="flex items-center space-x-2">
+                            <button onclick="exportCurrentTemplateFile()" class="text-[11px] bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 px-2.5 py-1 rounded-lg transition">⬇️ Export .json</button>
+                            <label class="text-[11px] bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 px-2.5 py-1 rounded-lg cursor-pointer transition">
+                                <span>⬆️ Import .json</span>
+                                <input id="importTemplateInput" type="file" accept=".json,application/json" class="hidden" onchange="importTemplateFile(event)">
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input id="templateNameInput" type="text" dir="auto" placeholder="Template or post name (e.g. Weekly Quote, Top/Bottom Meme)..." class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs md:text-sm text-white focus:outline-none focus:border-emerald-500">
+                        <div class="flex items-center space-x-2 shrink-0">
+                            <button onclick="saveAsNewTemplate()" class="flex-1 sm:flex-initial bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-2 rounded-lg transition">💾 Save New</button>
+                            <button id="updateTemplateBtn" onclick="updateCurrentTemplate()" class="hidden flex-1 sm:flex-initial bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold px-3.5 py-2 rounded-lg transition">🔄 Update</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Saved Library</span>
+                        <span id="templatesCountBadge" class="text-[11px] bg-slate-800 border border-slate-700 text-slate-300 px-2 py-0.5 rounded-full">0 saved</span>
+                    </div>
+                    <div id="templatesGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] pointer-events-none flex flex-col items-center space-y-2"></div>
+
     <script>
         // App State
         let isBold = false;
         let alignment = 'center';
         let activeTabId = null;
-        
+
         let state = {
             fontFamily: 'Rubik',
             fontSize: 32,
@@ -382,31 +820,69 @@
             canvasHeight: 500,
             bgColor: '#0f766e',
             frameColor: '#ffffff',
-            frameWidth: 12
+            frameWidth: 12,
+            textX: 0.5,
+            textY: 0.5,
+            textWidth: 100,
+            textRotation: 0,
+            textStrokeWidth: 0,
+            textStrokeColor: '#000000'
         };
 
-        // Multi-Layer Image State
-        let imageLayers = [];
-        let activeLayerId = null;
+        // Unified Layer Stack ('main-text', 'image', 'text')
+        let layers = [
+            { id: 'main-text', type: 'main-text', name: 'Main Text' }
+        ];
+        let activeLayerId = 'main-text';
+
+        // Cached wrapped pages & active template metadata
+        let lastRenderedPagesWords = [[]];
+        let currentTemplateId = null;
+        let currentTemplateName = '';
 
         // Interactive Dragging State
         let isDragging = false;
+        let dragMoved = false;
+        let justDragged = false;
         let dragStartClientX = 0;
         let dragStartClientY = 0;
         let initialCx = 0.5;
         let initialCy = 0.5;
         let activeDragCanvas = null;
+        let snapGuideX = false;
+        let snapGuideY = false;
 
         const textInputMobile = document.getElementById('textInputMobile');
         const textInputDesktop = document.getElementById('textInputDesktop');
         const pagesContainer = document.getElementById('pagesContainer');
         const appHeader = document.getElementById('appHeader');
 
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
         function getActiveText() {
-            if (window.innerWidth < 768) {
-                return textInputMobile ? textInputMobile.value : '';
-            }
-            return textInputDesktop ? textInputDesktop.value : '';
+            if (textInputDesktop) return textInputDesktop.value;
+            if (textInputMobile) return textInputMobile.value;
+            return '';
+        }
+
+        function syncMainText(val, sourceEl) {
+            if (textInputMobile && sourceEl !== textInputMobile) textInputMobile.value = val;
+            if (textInputDesktop && sourceEl !== textInputDesktop) textInputDesktop.value = val;
+            renderAllPages(true);
+            if (activeLayerId === 'main-text') updatePositionReadoutOnly();
+        }
+
+        function setMainText(val) {
+            const text = typeof val === 'string' ? val : '';
+            if (textInputMobile) textInputMobile.value = text;
+            if (textInputDesktop) textInputDesktop.value = text;
         }
 
         function updateCanvasMaxHeight() {
@@ -443,6 +919,10 @@
         }
 
         pagesContainer.addEventListener('click', () => {
+            if (justDragged) {
+                justDragged = false;
+                return;
+            }
             if (activeTabId && !isDragging) {
                 document.querySelectorAll('.accordion-content').forEach(el => el.classList.remove('open'));
                 document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -455,76 +935,210 @@
         });
 
         // Value Synchronization Helpers
-        function syncFontFamily(val) { state.fontFamily = val; document.querySelectorAll('.fontFamilySelect').forEach(el => el.value = val); }
-        
-        function syncFontSize(val) { 
+        function syncFontFamily(val) {
+            state.fontFamily = val;
+            document.querySelectorAll('.fontFamilySelect').forEach(el => el.value = val);
+        }
+
+        function syncFontSize(val) {
             document.querySelectorAll('.fontSizeInput').forEach(el => el.value = val);
             if (val === '') return;
-            state.fontSize = parseInt(val) || 12; 
+            state.fontSize = Math.max(10, Math.min(140, parseInt(val, 10) || 12));
+            renderAllPages(true);
+        }
+
+        function syncTextColor(val) {
+            state.textColor = val;
+            document.querySelectorAll('.textColorInput').forEach(el => el.value = val);
+        }
+
+        function syncTextStrokeColor(val) {
+            state.textStrokeColor = val;
+            document.querySelectorAll('.textStrokeColorInput').forEach(el => el.value = val);
             renderAllPages();
         }
 
-        function syncTextColor(val) { state.textColor = val; document.querySelectorAll('.textColorInput').forEach(el => el.value = val); }
-        
-        function syncCanvasWidth(val) { 
-            document.querySelectorAll('.canvasWidthInput').forEach(el => el.value = val);
-            if (val === '') return;
-            state.canvasWidth = parseInt(val) || 200; 
+        function syncTextStrokeWidth(val) {
+            const w = Math.max(0, Math.min(10, parseFloat(val) || 0));
+            state.textStrokeWidth = w;
+            document.querySelectorAll('.textStrokeWidthInput').forEach(el => el.value = w);
+            document.querySelectorAll('.textStrokeWidthValDisplay').forEach(el => el.innerText = w + 'px');
+            renderAllPages();
+        }
+
+        function syncMainTextX(val) {
+            if (val === '') {
+                document.querySelectorAll('.mainTextXInput').forEach(el => el.value = '');
+                return;
+            }
+            const pct = Math.max(-50, Math.min(150, parseFloat(val)));
+            if (isNaN(pct)) return;
+            state.textX = pct / 100;
+            syncMainTextPositionControls();
+            if (activeLayerId === 'main-text') syncActiveLayerPositionControls();
+            renderAllPages();
+        }
+
+        function syncMainTextY(val) {
+            if (val === '') {
+                document.querySelectorAll('.mainTextYInput').forEach(el => el.value = '');
+                return;
+            }
+            const pct = Math.max(-50, Math.min(150, parseFloat(val)));
+            if (isNaN(pct)) return;
+            state.textY = pct / 100;
+            syncMainTextPositionControls();
+            if (activeLayerId === 'main-text') syncActiveLayerPositionControls();
+            renderAllPages();
+        }
+
+        function syncMainTextWidth(val) {
+            if (val === '') {
+                document.querySelectorAll('.numMainTextWidth').forEach(el => el.value = '');
+                return;
+            }
+            const w = Math.max(20, Math.min(100, parseInt(val, 10)));
+            if (isNaN(w)) return;
+            state.textWidth = w;
+            document.querySelectorAll('.mainTextWidthRange').forEach(el => el.value = w);
+            document.querySelectorAll('.numMainTextWidth').forEach(el => el.value = w);
+            document.querySelectorAll('.mainTextWidthValDisplay').forEach(el => el.innerText = w + '%');
             renderAllPages(true);
         }
-        
-        function syncCanvasHeight(val) { 
+
+        function syncMainTextRotation(val) {
+            if (val === '') {
+                document.querySelectorAll('.numMainTextRot').forEach(el => el.value = '');
+                return;
+            }
+            let rot = parseFloat(val);
+            if (isNaN(rot)) return;
+            rot = ((rot % 360) + 360) % 360;
+            state.textRotation = rot;
+            document.querySelectorAll('.mainTextRotRange').forEach(el => el.value = rot);
+            document.querySelectorAll('.numMainTextRot').forEach(el => el.value = Math.round(rot));
+            renderAllPages();
+        }
+
+        function syncMainTextPositionControls() {
+            const xPct = Math.round((state.textX ?? 0.5) * 100);
+            const yPct = Math.round((state.textY ?? 0.5) * 100);
+            const xSlider = Math.max(0, Math.min(100, xPct));
+            const ySlider = Math.max(0, Math.min(100, yPct));
+
+            document.querySelectorAll('.mainTextXRange').forEach(el => el.value = xSlider);
+            document.querySelectorAll('.mainTextXInput').forEach(el => el.value = xPct);
+            document.querySelectorAll('.mainTextYRange').forEach(el => el.value = ySlider);
+            document.querySelectorAll('.mainTextYInput').forEach(el => el.value = yPct);
+        }
+
+        function syncCanvasWidth(val) {
+            document.querySelectorAll('.canvasWidthInput').forEach(el => el.value = val);
+            if (val === '') return;
+            state.canvasWidth = Math.max(200, Math.min(1200, parseInt(val, 10) || 200));
+            renderAllPages(true);
+            updatePositionReadoutOnly();
+        }
+
+        function syncCanvasHeight(val) {
             document.querySelectorAll('.canvasHeightInput').forEach(el => el.value = val);
             if (val === '') return;
-            state.canvasHeight = parseInt(val) || 200; 
+            state.canvasHeight = Math.max(200, Math.min(1200, parseInt(val, 10) || 200));
             renderAllPages(true);
+            updatePositionReadoutOnly();
         }
 
         function syncBgColor(val) { state.bgColor = val; document.querySelectorAll('.bgColorInput').forEach(el => el.value = val); }
         function syncFrameColor(val) { state.frameColor = val; document.querySelectorAll('.frameColorInput').forEach(el => el.value = val); }
-        function syncFrameWidth(val) { 
-            state.frameWidth = parseInt(val) || 0; 
+        function syncFrameWidth(val) {
+            state.frameWidth = parseInt(val, 10) || 0;
             document.querySelectorAll('.frameWidthInput').forEach(el => el.value = state.frameWidth);
             document.querySelectorAll('.frameWidthValDisplay').forEach(el => el.innerText = state.frameWidth + 'px');
         }
 
-        if (textInputMobile) textInputMobile.addEventListener('input', () => renderAllPages(true));
-        if (textInputDesktop) textInputDesktop.addEventListener('input', () => renderAllPages(true));
+        if (textInputMobile) textInputMobile.addEventListener('input', (e) => syncMainText(e.target.value, e.target));
+        if (textInputDesktop) textInputDesktop.addEventListener('input', (e) => syncMainText(e.target.value, e.target));
         window.addEventListener('resize', () => { updateCanvasMaxHeight(); renderAllPages(); });
 
         window.addEventListener('mousemove', handlePointerMove);
         window.addEventListener('mouseup', handlePointerUp);
         window.addEventListener('touchmove', handlePointerMove, { passive: false });
         window.addEventListener('touchend', handlePointerUp);
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const modal = document.getElementById('templatesModal');
+                if (modal && !modal.classList.contains('hidden')) closeTemplatesModal();
+            }
+        });
 
         document.fonts.ready.then(() => {
             renderAllPages(true);
             updateCanvasMaxHeight();
         });
 
-        function toggleBold() {
-            isBold = !isBold;
+        function updateBoldUI() {
             document.querySelectorAll('.boldBtn').forEach(btn => {
                 btn.classList.toggle('bg-emerald-600', isBold);
                 btn.classList.toggle('text-white', isBold);
             });
-            renderAllPages();
+        }
+
+        function updateAlignmentUI() {
+            document.querySelectorAll('.alignBtn').forEach(btn => {
+                const isSelected = btn.dataset.align === alignment;
+                btn.classList.toggle('bg-emerald-600', isSelected);
+                btn.classList.toggle('text-white', isSelected);
+                btn.classList.toggle('text-slate-300', !isSelected);
+            });
+        }
+
+        function toggleBold() {
+            isBold = !isBold;
+            updateBoldUI();
+            renderAllPages(true);
         }
 
         function setAlignment(align) {
             alignment = align;
+            updateAlignmentUI();
             renderAllPages();
         }
 
         function setAspect(w, h) {
-            state.canvasWidth = parseInt(w) || 500;
-            state.canvasHeight = parseInt(h) || 500;
+            state.canvasWidth = parseInt(w, 10) || 500;
+            state.canvasHeight = parseInt(h, 10) || 500;
 
             document.querySelectorAll('.canvasWidthInput').forEach(el => el.value = state.canvasWidth);
             document.querySelectorAll('.canvasHeightInput').forEach(el => el.value = state.canvasHeight);
 
             renderAllPages(true);
             updateCanvasMaxHeight();
+            updatePositionReadoutOnly();
+        }
+
+        function getLayerPosition(layer) {
+            if (!layer) return { cx: 0.5, cy: 0.5 };
+            if (layer.type === 'main-text') {
+                return {
+                    cx: (typeof state.textX === 'number' && !isNaN(state.textX)) ? state.textX : 0.5,
+                    cy: (typeof state.textY === 'number' && !isNaN(state.textY)) ? state.textY : 0.5
+                };
+            }
+            return {
+                cx: (typeof layer.cx === 'number' && !isNaN(layer.cx)) ? layer.cx : 0.5,
+                cy: (typeof layer.cy === 'number' && !isNaN(layer.cy)) ? layer.cy : 0.5
+            };
+        }
+
+        function setLayerPosition(layer, cx, cy) {
+            if (!layer) return;
+            if (layer.type === 'main-text') {
+                state.textX = cx;
+                state.textY = cy;
+            } else {
+                layer.cx = cx;
+                layer.cy = cy;
+            }
         }
 
         function handleMultipleImageUpload(e) {
@@ -534,11 +1148,14 @@
             files.forEach((file) => {
                 const reader = new FileReader();
                 reader.onload = function(event) {
+                    const dataUrl = event.target.result;
                     const img = new Image();
                     img.onload = function() {
                         const newLayer = {
-                            id: Date.now() + Math.random(),
+                            id: 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                            type: 'image',
                             img: img,
+                            src: dataUrl,
                             name: file.name.length > 18 ? file.name.substring(0, 15) + '...' : file.name,
                             cx: 0.5,
                             cy: 0.5,
@@ -546,31 +1163,95 @@
                             opacity: 100,
                             rotation: 0
                         };
-                        imageLayers.push(newLayer);
+                        // Insert right below Main Text so uploaded photos do not cover existing text
+                        const mainIdx = layers.findIndex(l => l.type === 'main-text');
+                        if (mainIdx !== -1) {
+                            layers.splice(mainIdx, 0, newLayer);
+                        } else {
+                            layers.push(newLayer);
+                        }
                         activeLayerId = newLayer.id;
                         updateLayerUI();
                         renderAllPages();
                     };
-                    img.src = event.target.result;
+                    img.src = dataUrl;
                 };
                 reader.readAsDataURL(file);
             });
             e.target.value = '';
         }
 
+        function addTextLayer() {
+            const extraCount = layers.filter(l => l.type === 'text').length;
+            let defaultCy = 0.5;
+            const hasMainText = getActiveText().trim().length > 0;
+            if (extraCount === 0) {
+                defaultCy = hasMainText ? 0.85 : 0.15;
+            } else if (extraCount === 1) {
+                defaultCy = hasMainText ? 0.15 : 0.85;
+            }
+
+            const newLayer = {
+                id: 'txt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                type: 'text',
+                name: `Text Layer ${extraCount + 1}`,
+                text: extraCount === 0 ? 'TOP TEXT' : 'BOTTOM TEXT',
+                cx: 0.5,
+                cy: defaultCy,
+                boxWidth: 85,
+                fontFamily: state.fontFamily,
+                fontSize: 36,
+                textColor: '#ffffff',
+                strokeColor: '#000000',
+                strokeWidth: 4,
+                isBold: true,
+                alignment: 'center',
+                opacity: 100,
+                rotation: 0
+            };
+
+            layers.push(newLayer);
+            activeLayerId = newLayer.id;
+            updateLayerUI();
+            renderAllPages();
+        }
+
         function updateActiveLayer(prop, value) {
-            const layer = imageLayers.find(l => l.id === activeLayerId);
+            const layer = layers.find(l => l.id === activeLayerId);
             if (!layer) return;
 
             if (value === '') {
                 if (prop === 'scale') document.querySelectorAll('.numImgScale').forEach(el => el.value = '');
                 if (prop === 'opacity') document.querySelectorAll('.numImgOpacity').forEach(el => el.value = '');
                 if (prop === 'rotation') document.querySelectorAll('.numImgRotation').forEach(el => el.value = '');
+                if (prop === 'cx') document.querySelectorAll('.numLayerPosX').forEach(el => el.value = '');
+                if (prop === 'cy') document.querySelectorAll('.numLayerPosY').forEach(el => el.value = '');
                 return;
             }
 
             let val = parseFloat(value);
             if (isNaN(val)) return;
+
+            if (prop === 'cx') {
+                val = Math.max(-50, Math.min(150, val));
+                const pos = getLayerPosition(layer);
+                setLayerPosition(layer, val / 100, pos.cy);
+                syncActiveLayerPositionControls();
+                if (layer.type === 'main-text') syncMainTextPositionControls();
+                renderAllPages();
+                return;
+            }
+            if (prop === 'cy') {
+                val = Math.max(-50, Math.min(150, val));
+                const pos = getLayerPosition(layer);
+                setLayerPosition(layer, pos.cx, val / 100);
+                syncActiveLayerPositionControls();
+                if (layer.type === 'main-text') syncMainTextPositionControls();
+                renderAllPages();
+                return;
+            }
+
+            if (layer.type !== 'image') return;
 
             if (prop === 'scale') {
                 val = Math.max(10, Math.min(300, val));
@@ -583,18 +1264,67 @@
                 layer.rotation = val;
             }
 
-            document.querySelectorAll('.numImgScale').forEach(el => el.value = layer.scale);
-            document.querySelectorAll('.imgScaleRange').forEach(el => el.value = layer.scale);
-            document.querySelectorAll('.imgScaleValDisplay').forEach(el => el.innerText = layer.scale + '%');
+            syncImageLayerControls(layer);
+            renderAllPages();
+        }
 
-            document.querySelectorAll('.numImgOpacity').forEach(el => el.value = layer.opacity);
-            document.querySelectorAll('.imgOpacityRange').forEach(el => el.value = layer.opacity);
-            document.querySelectorAll('.imgOpacityValDisplay').forEach(el => el.innerText = layer.opacity + '%');
+        function updateExtraTextLayer(prop, value) {
+            const layer = layers.find(l => l.id === activeLayerId && l.type === 'text');
+            if (!layer) return;
 
-            document.querySelectorAll('.numImgRotation').forEach(el => el.value = layer.rotation);
-            document.querySelectorAll('.imgRotationRange').forEach(el => el.value = layer.rotation);
-            document.querySelectorAll('.imgRotationValDisplay').forEach(el => el.innerText = layer.rotation + '°');
+            if (prop === 'text') {
+                layer.text = value;
+                document.querySelectorAll('.extraTextContent').forEach(el => {
+                    if (el.value !== value) el.value = value;
+                });
+                updateLayerListOnly();
+                renderAllPages();
+                return;
+            }
+            if (prop === 'fontFamily') {
+                layer.fontFamily = value;
+            } else if (prop === 'fontSize') {
+                if (value === '') {
+                    document.querySelectorAll('.extraTextFontSize').forEach(el => el.value = '');
+                    return;
+                }
+                layer.fontSize = Math.max(10, Math.min(120, parseInt(value, 10) || 36));
+            } else if (prop === 'textColor') {
+                layer.textColor = value;
+            } else if (prop === 'strokeColor') {
+                layer.strokeColor = value;
+            } else if (prop === 'strokeWidth') {
+                layer.strokeWidth = Math.max(0, Math.min(10, parseFloat(value) || 0));
+            } else if (prop === 'boxWidth') {
+                if (value === '') {
+                    document.querySelectorAll('.numExtraTextBoxWidth').forEach(el => el.value = '');
+                    return;
+                }
+                layer.boxWidth = Math.max(15, Math.min(100, parseInt(value, 10) || 85));
+            } else if (prop === 'opacity') {
+                layer.opacity = Math.max(0, Math.min(100, parseInt(value, 10) || 0));
+            } else if (prop === 'rotation') {
+                const r = parseFloat(value) || 0;
+                layer.rotation = ((r % 360) + 360) % 360;
+            }
 
+            syncExtraTextControls(layer);
+            renderAllPages();
+        }
+
+        function toggleExtraTextBold() {
+            const layer = layers.find(l => l.id === activeLayerId && l.type === 'text');
+            if (!layer) return;
+            layer.isBold = !layer.isBold;
+            syncExtraTextControls(layer);
+            renderAllPages();
+        }
+
+        function setExtraTextAlign(align) {
+            const layer = layers.find(l => l.id === activeLayerId && l.type === 'text');
+            if (!layer) return;
+            layer.alignment = align;
+            syncExtraTextControls(layer);
             renderAllPages();
         }
 
@@ -605,40 +1335,109 @@
         }
 
         function moveLayerUp() {
-            const index = imageLayers.findIndex(l => l.id === activeLayerId);
-            if (index < imageLayers.length - 1) {
-                const temp = imageLayers[index];
-                imageLayers[index] = imageLayers[index + 1];
-                imageLayers[index + 1] = temp;
+            const index = layers.findIndex(l => l.id === activeLayerId);
+            if (index !== -1 && index < layers.length - 1) {
+                const temp = layers[index];
+                layers[index] = layers[index + 1];
+                layers[index + 1] = temp;
                 updateLayerUI();
                 renderAllPages();
             }
         }
 
         function moveLayerDown() {
-            const index = imageLayers.findIndex(l => l.id === activeLayerId);
+            const index = layers.findIndex(l => l.id === activeLayerId);
             if (index > 0) {
-                const temp = imageLayers[index];
-                imageLayers[index] = imageLayers[index - 1];
-                imageLayers[index - 1] = temp;
+                const temp = layers[index];
+                layers[index] = layers[index - 1];
+                layers[index - 1] = temp;
                 updateLayerUI();
                 renderAllPages();
             }
         }
 
         function deleteActiveLayer() {
-            imageLayers = imageLayers.filter(l => l.id !== activeLayerId);
-            activeLayerId = imageLayers.length > 0 ? imageLayers[imageLayers.length - 1].id : null;
+            if (!activeLayerId || activeLayerId === 'main-text') return;
+            layers = layers.filter(l => l.id !== activeLayerId);
+            activeLayerId = layers.length > 0 ? layers[layers.length - 1].id : 'main-text';
             updateLayerUI();
             renderAllPages();
         }
 
-        function updateLayerUI() {
-            document.querySelectorAll('.layerCountDisplay').forEach(el => el.innerText = `${imageLayers.length} Layer${imageLayers.length !== 1 ? 's' : ''}`);
-            
+        function updatePositionReadoutOnly() {
+            const activeLayer = layers.find(l => l.id === activeLayerId);
+            if (!activeLayer) return;
+            const pos = getLayerPosition(activeLayer);
+            const pxX = Math.round(pos.cx * state.canvasWidth);
+            const pxY = Math.round(pos.cy * state.canvasHeight);
+            document.querySelectorAll('.layerPosPxDisplay').forEach(el => {
+                el.innerText = `X: ${pxX}px • Y: ${pxY}px`;
+            });
+        }
+
+        function syncActiveLayerPositionControls() {
+            const activeLayer = layers.find(l => l.id === activeLayerId);
+            if (!activeLayer) return;
+            const pos = getLayerPosition(activeLayer);
+            const xPct = Math.round(pos.cx * 100);
+            const yPct = Math.round(pos.cy * 100);
+            const xSlider = Math.max(0, Math.min(100, xPct));
+            const ySlider = Math.max(0, Math.min(100, yPct));
+
+            document.querySelectorAll('.layerPosXRange').forEach(el => el.value = xSlider);
+            document.querySelectorAll('.numLayerPosX').forEach(el => el.value = xPct);
+            document.querySelectorAll('.layerPosYRange').forEach(el => el.value = ySlider);
+            document.querySelectorAll('.numLayerPosY').forEach(el => el.value = yPct);
+            updatePositionReadoutOnly();
+        }
+
+        function syncImageLayerControls(layer) {
+            document.querySelectorAll('.numImgScale').forEach(el => el.value = layer.scale);
+            document.querySelectorAll('.imgScaleRange').forEach(el => el.value = layer.scale);
+            document.querySelectorAll('.imgScaleValDisplay').forEach(el => el.innerText = layer.scale + '%');
+
+            document.querySelectorAll('.numImgOpacity').forEach(el => el.value = layer.opacity);
+            document.querySelectorAll('.imgOpacityRange').forEach(el => el.value = layer.opacity);
+            document.querySelectorAll('.imgOpacityValDisplay').forEach(el => el.innerText = layer.opacity + '%');
+
+            document.querySelectorAll('.numImgRotation').forEach(el => el.value = Math.round(layer.rotation));
+            document.querySelectorAll('.imgRotationRange').forEach(el => el.value = layer.rotation);
+            document.querySelectorAll('.imgRotationValDisplay').forEach(el => el.innerText = Math.round(layer.rotation) + '°');
+        }
+
+        function syncExtraTextControls(layer) {
+            document.querySelectorAll('.extraTextContent').forEach(el => {
+                if (el.value !== layer.text) el.value = layer.text;
+            });
+            document.querySelectorAll('.extraTextFontSelect').forEach(el => el.value = layer.fontFamily || 'Rubik');
+            document.querySelectorAll('.extraTextFontSize').forEach(el => el.value = layer.fontSize || 36);
+            document.querySelectorAll('.extraTextColor').forEach(el => el.value = layer.textColor || '#ffffff');
+            document.querySelectorAll('.extraTextBoldBtn').forEach(btn => {
+                btn.classList.toggle('bg-emerald-600', !!layer.isBold);
+                btn.classList.toggle('text-white', !!layer.isBold);
+            });
+            document.querySelectorAll('.extraTextAlignBtn').forEach(btn => {
+                const isSelected = btn.dataset.align === (layer.alignment || 'center');
+                btn.classList.toggle('bg-emerald-600', isSelected);
+                btn.classList.toggle('text-white', isSelected);
+            });
+            document.querySelectorAll('.extraTextStrokeColor').forEach(el => el.value = layer.strokeColor || '#000000');
+            document.querySelectorAll('.extraTextStrokeWidth').forEach(el => el.value = layer.strokeWidth ?? 4);
+            document.querySelectorAll('.extraTextStrokeWidthValDisplay').forEach(el => el.innerText = (layer.strokeWidth ?? 4) + 'px');
+            document.querySelectorAll('.extraTextBoxWidthRange').forEach(el => el.value = layer.boxWidth ?? 85);
+            document.querySelectorAll('.numExtraTextBoxWidth').forEach(el => el.value = layer.boxWidth ?? 85);
+            document.querySelectorAll('.extraTextOpacityRange').forEach(el => el.value = layer.opacity ?? 100);
+            document.querySelectorAll('.extraTextOpacityValDisplay').forEach(el => el.innerText = (layer.opacity ?? 100) + '%');
+            document.querySelectorAll('.extraTextRotationRange').forEach(el => el.value = layer.rotation ?? 0);
+            document.querySelectorAll('.extraTextRotationValDisplay').forEach(el => el.innerText = Math.round(layer.rotation ?? 0) + '°');
+        }
+
+        function updateLayerListOnly() {
+            document.querySelectorAll('.layerCountDisplay').forEach(el => el.innerText = `${layers.length} Layer${layers.length !== 1 ? 's' : ''}`);
+
             document.querySelectorAll('.layerListContainer').forEach(container => {
                 container.innerHTML = '';
-                [...imageLayers].reverse().forEach((layer) => {
+                [...layers].reverse().forEach((layer) => {
                     const item = document.createElement('div');
                     const isActive = layer.id === activeLayerId;
 
@@ -651,66 +1450,287 @@
                         selectLayer(layer.id);
                     };
 
+                    let icon = '🖼️';
+                    let label = layer.name || 'Layer';
+                    if (layer.type === 'main-text') {
+                        icon = '📝';
+                        label = 'Main Text';
+                    } else if (layer.type === 'text') {
+                        icon = '🔤';
+                        const preview = (layer.text || '').trim().replace(/\s+/g, ' ');
+                        label = preview ? (preview.length > 20 ? preview.slice(0, 17) + '...' : preview) : layer.name;
+                    }
+
                     item.innerHTML = `
                         <div class="flex items-center space-x-1.5 truncate">
-                            <span class="text-xs">🖼️</span>
-                            <span class="font-medium truncate text-xs">${layer.name}</span>
+                            <span class="text-xs">${icon}</span>
+                            <span class="font-medium truncate text-xs">${escapeHtml(label)}</span>
                         </div>
-                        <span class="text-[10px] ${isActive ? 'text-emerald-400 font-bold' : 'text-slate-500'}">${isActive ? 'Active' : ''}</span>
+                        <span class="text-[10px] shrink-0 ${isActive ? 'text-emerald-400 font-bold' : 'text-slate-500'}">${isActive ? 'Active' : ''}</span>
                     `;
                     container.appendChild(item);
                 });
             });
+        }
+
+        function updateLayerUI() {
+            updateLayerListOnly();
+
+            const activeLayer = layers.find(l => l.id === activeLayerId);
 
             document.querySelectorAll('.selectedLayerControls').forEach(ctrl => {
-                if (imageLayers.length === 0) {
-                    ctrl.classList.add('hidden');
-                } else {
-                    ctrl.classList.remove('hidden');
-                }
+                ctrl.classList.toggle('hidden', !activeLayer);
             });
 
-            const activeLayer = imageLayers.find(l => l.id === activeLayerId);
-            if (activeLayer) {
-                document.querySelectorAll('.activeLayerTitle').forEach(el => el.innerText = `Edit: ${activeLayer.name}`);
-                document.querySelectorAll('.numImgScale').forEach(el => el.value = activeLayer.scale);
-                document.querySelectorAll('.imgScaleRange').forEach(el => el.value = activeLayer.scale);
-                document.querySelectorAll('.imgScaleValDisplay').forEach(el => el.innerText = activeLayer.scale + '%');
+            if (!activeLayer) return;
 
-                document.querySelectorAll('.numImgOpacity').forEach(el => el.value = activeLayer.opacity);
-                document.querySelectorAll('.imgOpacityRange').forEach(el => el.value = activeLayer.opacity);
-                document.querySelectorAll('.imgOpacityValDisplay').forEach(el => el.innerText = activeLayer.opacity + '%');
+            let displayTitle = activeLayer.name || 'Layer';
+            if (activeLayer.type === 'main-text') displayTitle = 'Main Text';
+            else if (activeLayer.type === 'text') {
+                const preview = (activeLayer.text || '').trim().replace(/\s+/g, ' ');
+                displayTitle = preview ? (preview.length > 18 ? preview.slice(0, 15) + '...' : preview) : activeLayer.name;
+            }
 
-                document.querySelectorAll('.numImgRotation').forEach(el => el.value = activeLayer.rotation);
-                document.querySelectorAll('.imgRotationRange').forEach(el => el.value = activeLayer.rotation);
-                document.querySelectorAll('.imgRotationValDisplay').forEach(el => el.innerText = activeLayer.rotation + '°');
+            document.querySelectorAll('.activeLayerTitle').forEach(el => el.innerText = `Edit: ${displayTitle}`);
+            document.querySelectorAll('.deleteLayerBtn').forEach(btn => {
+                btn.classList.toggle('hidden', activeLayer.type === 'main-text');
+            });
+
+            document.querySelectorAll('.imageLayerOnlyControls').forEach(el => {
+                el.classList.toggle('hidden', activeLayer.type !== 'image');
+            });
+            document.querySelectorAll('.mainTextOnlyControls').forEach(el => {
+                el.classList.toggle('hidden', activeLayer.type !== 'main-text');
+            });
+            document.querySelectorAll('.extraTextOnlyControls').forEach(el => {
+                el.classList.toggle('hidden', activeLayer.type !== 'text');
+            });
+
+            syncActiveLayerPositionControls();
+
+            if (activeLayer.type === 'image') {
+                syncImageLayerControls(activeLayer);
+            } else if (activeLayer.type === 'main-text') {
+                syncMainTextPositionControls();
+                document.querySelectorAll('.mainTextWidthRange').forEach(el => el.value = state.textWidth);
+                document.querySelectorAll('.numMainTextWidth').forEach(el => el.value = state.textWidth);
+                document.querySelectorAll('.mainTextWidthValDisplay').forEach(el => el.innerText = state.textWidth + '%');
+                document.querySelectorAll('.mainTextRotRange').forEach(el => el.value = state.textRotation);
+                document.querySelectorAll('.numMainTextRot').forEach(el => el.value = Math.round(state.textRotation));
+            } else if (activeLayer.type === 'text') {
+                syncExtraTextControls(activeLayer);
             }
         }
 
-        function startDragging(e, canvas) {
-            if (imageLayers.length === 0) return;
-            
-            let activeLayer = imageLayers.find(l => l.id === activeLayerId);
-            if (!activeLayer) {
-                activeLayer = imageLayers[imageLayers.length - 1];
-                if (activeLayer) activeLayerId = activeLayer.id;
+        function containsRTL(str) {
+            return /[\u0590-\u05FF\u0600-\u06FF\u0750-\u077F]/.test(str);
+        }
+
+        function getMainTextFont() {
+            return `${isBold ? 'bold ' : ''}${state.fontSize}px '${state.fontFamily}', sans-serif`;
+        }
+
+        function getExtraTextFont(layer) {
+            const size = layer.fontSize || 36;
+            const fam = layer.fontFamily || 'Rubik';
+            return `${layer.isBold ? 'bold ' : ''}${size}px '${fam}', sans-serif`;
+        }
+
+        function wrapTextLines(ctx, rawText, maxWidth) {
+            const paragraphs = String(rawText ?? '').split('\n');
+            const lines = [];
+            paragraphs.forEach((para) => {
+                if (para.trim() === '') {
+                    lines.push('');
+                    return;
+                }
+                const words = para.split(' ');
+                let currentLine = '';
+                words.forEach((word) => {
+                    const testLine = currentLine ? currentLine + ' ' + word : word;
+                    if (ctx.measureText(testLine).width > maxWidth && currentLine !== '') {
+                        lines.push(currentLine);
+                        currentLine = word;
+                    } else {
+                        currentLine = testLine;
+                    }
+                });
+                if (currentLine !== '') lines.push(currentLine);
+            });
+            return lines;
+        }
+
+        function getLayerBounds(layer, lines, w, h, fWidth, padding, ctx) {
+            const pos = getLayerPosition(layer);
+            const centerX = pos.cx * w;
+            const centerY = pos.cy * h;
+
+            if (layer.type === 'image') {
+                const scale = (parseFloat(layer.scale) || 100) / 100;
+                return {
+                    centerX,
+                    centerY,
+                    width: (layer.img ? layer.img.width : 100) * scale,
+                    height: (layer.img ? layer.img.height : 100) * scale,
+                    rotationRad: ((parseFloat(layer.rotation) || 0) * Math.PI) / 180
+                };
             }
-            if (!activeLayer) return;
+
+            const maxDrawWidth = Math.max(40, w - (padding * 2));
+            if (layer.type === 'main-text') {
+                const boxW = Math.max(40, maxDrawWidth * ((state.textWidth || 100) / 100));
+                const lineHeight = state.fontSize * 1.35;
+                const lineCount = Math.max(1, (lines && lines.length) ? lines.length : 1);
+                return {
+                    centerX,
+                    centerY,
+                    width: boxW,
+                    height: lineCount * lineHeight,
+                    rotationRad: ((parseFloat(state.textRotation) || 0) * Math.PI) / 180
+                };
+            }
+
+            // Extra text layer
+            const boxW = Math.max(40, maxDrawWidth * ((layer.boxWidth || 85) / 100));
+            ctx.save();
+            ctx.font = getExtraTextFont(layer);
+            const wrapped = wrapTextLines(ctx, layer.text || '', boxW);
+            ctx.restore();
+            const lineHeight = (layer.fontSize || 36) * 1.35;
+            const lineCount = Math.max(1, wrapped.length);
+            return {
+                centerX,
+                centerY,
+                width: boxW,
+                height: lineCount * lineHeight,
+                rotationRad: ((parseFloat(layer.rotation) || 0) * Math.PI) / 180
+            };
+        }
+
+        function snapLayerPosition(layerId, hAlign, vAlign) {
+            const layer = layers.find(l => l.id === layerId);
+            if (!layer) return;
+
+            const w = state.canvasWidth;
+            const h = state.canvasHeight;
+            const fWidth = state.frameWidth;
+            const padding = fWidth + 24;
+            const inset = layer.type === 'image' ? fWidth : padding;
+
+            const tempCanvas = document.createElement('canvas');
+            const ctx = tempCanvas.getContext('2d');
+            const lines = lastRenderedPagesWords[0] || [];
+            const bounds = getLayerBounds(layer, lines, w, h, fWidth, padding, ctx);
+
+            const pos = getLayerPosition(layer);
+            let cx = pos.cx;
+            let cy = pos.cy;
+
+            if (hAlign === 'left') {
+                cx = (inset + bounds.width / 2) / w;
+            } else if (hAlign === 'center') {
+                cx = 0.5;
+            } else if (hAlign === 'right') {
+                cx = (w - inset - bounds.width / 2) / w;
+            }
+
+            if (vAlign === 'top') {
+                cy = (inset + bounds.height / 2) / h;
+            } else if (vAlign === 'middle') {
+                cy = 0.5;
+            } else if (vAlign === 'bottom') {
+                cy = (h - inset - bounds.height / 2) / h;
+            }
+
+            setLayerPosition(layer, cx, cy);
+
+            if (layer.type === 'main-text') syncMainTextPositionControls();
+            if (layer.id === activeLayerId) syncActiveLayerPositionControls();
+            renderAllPages();
+        }
+
+        function snapMainText(hAlign, vAlign) {
+            snapLayerPosition('main-text', hAlign, vAlign);
+        }
+
+        function snapActiveLayer(hAlign, vAlign) {
+            if (!activeLayerId) return;
+            snapLayerPosition(activeLayerId, hAlign, vAlign);
+        }
+
+        function startDragging(e, canvas) {
+            if (layers.length === 0) return;
+
+            const rect = canvas.getBoundingClientRect();
+            const displayWidth = rect.width || 1;
+            const displayHeight = rect.height || 1;
+
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+            const px = ((clientX - rect.left) / displayWidth) * state.canvasWidth;
+            const py = ((clientY - rect.top) / displayHeight) * state.canvasHeight;
+
+            const pageIdx = parseInt(canvas.dataset.pageIndex, 10) || 0;
+            const lines = lastRenderedPagesWords[pageIdx] || [];
+            const hasMainText = lines.some(l => l.trim() !== '');
+
+            const ctx = canvas.getContext('2d');
+            const fWidth = state.frameWidth;
+            const padding = fWidth + 24;
+            const hitPad = 14;
+
+            let hitLayer = null;
+            for (let i = layers.length - 1; i >= 0; i--) {
+                const layer = layers[i];
+                if (layer.type === 'main-text' && !hasMainText) continue;
+                if (layer.type === 'image' && !layer.img) continue;
+
+                const bounds = getLayerBounds(layer, lines, state.canvasWidth, state.canvasHeight, fWidth, padding, ctx);
+                const dx = px - bounds.centerX;
+                const dy = py - bounds.centerY;
+                const cos = Math.cos(-bounds.rotationRad);
+                const sin = Math.sin(-bounds.rotationRad);
+                const localX = dx * cos - dy * sin;
+                const localY = dx * sin + dy * cos;
+
+                if (Math.abs(localX) <= (bounds.width / 2) + hitPad && Math.abs(localY) <= (bounds.height / 2) + hitPad) {
+                    hitLayer = layer;
+                    break;
+                }
+            }
+
+            if (hitLayer) {
+                if (activeLayerId !== hitLayer.id) {
+                    activeLayerId = hitLayer.id;
+                    updateLayerUI();
+                }
+            }
+
+            let targetLayer = layers.find(l => l.id === activeLayerId);
+            if (!targetLayer) {
+                targetLayer = layers[layers.length - 1];
+                if (targetLayer) activeLayerId = targetLayer.id;
+            }
+            if (!targetLayer) return;
 
             isDragging = true;
+            dragMoved = false;
             activeDragCanvas = canvas;
-            
-            dragStartClientX = e.touches ? e.touches[0].clientX : e.clientX;
-            dragStartClientY = e.touches ? e.touches[0].clientY : e.clientY;
-            
-            initialCx = (typeof activeLayer.cx === 'number' && !isNaN(activeLayer.cx)) ? activeLayer.cx : 0.5;
-            initialCy = (typeof activeLayer.cy === 'number' && !isNaN(activeLayer.cy)) ? activeLayer.cy : 0.5;
+            dragStartClientX = clientX;
+            dragStartClientY = clientY;
+
+            const pos = getLayerPosition(targetLayer);
+            initialCx = pos.cx;
+            initialCy = pos.cy;
+            snapGuideX = false;
+            snapGuideY = false;
         }
 
         function handlePointerMove(e) {
             if (!isDragging || !activeLayerId || !activeDragCanvas) return;
 
-            const activeLayer = imageLayers.find(l => l.id === activeLayerId);
+            const activeLayer = layers.find(l => l.id === activeLayerId);
             if (!activeLayer) return;
 
             if (e.cancelable) e.preventDefault();
@@ -725,32 +1745,58 @@
             const deltaX = clientX - dragStartClientX;
             const deltaY = clientY - dragStartClientY;
 
-            activeLayer.cx = initialCx + (deltaX / displayWidth);
-            activeLayer.cy = initialCy + (deltaY / displayHeight);
+            if (Math.abs(deltaX) > 2 || Math.abs(deltaY) > 2) {
+                dragMoved = true;
+            }
+
+            let newCx = initialCx + (deltaX / displayWidth);
+            let newCy = initialCy + (deltaY / displayHeight);
+
+            // Soft center snap
+            if (Math.abs(newCx - 0.5) < 0.015) {
+                newCx = 0.5;
+                snapGuideX = true;
+            } else {
+                snapGuideX = false;
+            }
+
+            if (Math.abs(newCy - 0.5) < 0.015) {
+                newCy = 0.5;
+                snapGuideY = true;
+            } else {
+                snapGuideY = false;
+            }
+
+            setLayerPosition(activeLayer, newCx, newCy);
+            syncActiveLayerPositionControls();
+            if (activeLayer.type === 'main-text') syncMainTextPositionControls();
 
             renderAllPages();
         }
 
         function handlePointerUp() {
+            if (!isDragging) return;
+            justDragged = dragMoved;
             isDragging = false;
+            dragMoved = false;
             activeDragCanvas = null;
-        }
-
-        function containsRTL(str) {
-            return /[\u0590-\u05FF\u0600-\u06FF\u0750-\u077F]/.test(str);
+            snapGuideX = false;
+            snapGuideY = false;
+            renderAllPages();
+            setTimeout(() => { justDragged = false; }, 60);
         }
 
         function renderAllPages(forceRebuild = false) {
             const w = state.canvasWidth;
             const h = state.canvasHeight;
             const fSize = state.fontSize;
-            const selectedFont = state.fontFamily;
-            const font = `${isBold ? 'bold ' : ''}${fSize}px '${selectedFont}', sans-serif`;
+            const font = getMainTextFont();
             const fWidth = state.frameWidth;
 
             const padding = fWidth + 24;
-            const maxDrawWidth = w - (padding * 2);
-            const maxDrawHeight = h - (padding * 2);
+            const maxDrawWidth = Math.max(40, w - (padding * 2));
+            const effectiveTextWidth = Math.max(40, maxDrawWidth * ((state.textWidth || 100) / 100));
+            const maxDrawHeight = Math.max(40, h - (padding * 2));
 
             const tempCanvas = document.createElement('canvas');
             const ctx = tempCanvas.getContext('2d');
@@ -759,7 +1805,7 @@
             // Normalize && shortcuts to double return (\n\n)
             const rawText = getActiveText().replace(/&&/g, '\n\n');
             const rawSections = rawText.split('@@');
-            
+
             let pagesWords = [];
             const lineHeight = fSize * 1.35;
 
@@ -769,7 +1815,6 @@
                 let currentHeight = 0;
 
                 paragraphs.forEach((para) => {
-                    // Blank line (double return key)
                     if (para.trim() === '') {
                         if (currentHeight + lineHeight > maxDrawHeight && currentLines.length > 0) {
                             pagesWords.push([...currentLines]);
@@ -788,7 +1833,7 @@
                         const testLine = currentLine ? currentLine + ' ' + word : word;
                         const metrics = ctx.measureText(testLine);
 
-                        if (metrics.width > maxDrawWidth && currentLine !== '') {
+                        if (metrics.width > effectiveTextWidth && currentLine !== '') {
                             if (currentHeight + lineHeight > maxDrawHeight && currentLines.length > 0) {
                                 pagesWords.push([...currentLines]);
                                 currentLines = [];
@@ -822,6 +1867,7 @@
                 pagesWords.push([]);
             }
 
+            lastRenderedPagesWords = pagesWords;
             const existingCanvases = pagesContainer.querySelectorAll('canvas');
 
             if (forceRebuild || existingCanvases.length !== pagesWords.length) {
@@ -835,12 +1881,15 @@
                     const canvas = document.createElement('canvas');
                     canvas.width = w;
                     canvas.height = h;
-                    canvas.className = 'preview-canvas canvas-shadow rounded-lg bg-slate-900 border border-slate-800' + (imageLayers.length > 0 ? ' draggable-canvas' : '');
+                    canvas.dataset.pageIndex = index;
+                    canvas.className = 'preview-canvas canvas-shadow rounded-lg bg-slate-900 border border-slate-800 draggable-canvas';
 
                     canvas.addEventListener('mousedown', (e) => startDragging(e, canvas));
                     canvas.addEventListener('touchstart', (e) => startDragging(e, canvas), { passive: true });
 
-                    drawCanvasContent(canvas, lines, w, h, font, fSize, fWidth, padding);
+                    drawCanvasContent(canvas, lines, w, h, font, fSize, fWidth, padding, {
+                        showGuides: isDragging && activeDragCanvas === canvas
+                    });
 
                     const labelRow = document.createElement('div');
                     labelRow.className = 'flex items-center justify-between w-full px-1 shrink-0 space-x-2';
@@ -855,12 +1904,12 @@
                     const shareBtn = document.createElement('button');
                     shareBtn.className = 'text-xs bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 px-2.5 py-1 rounded transition flex items-center space-x-1';
                     shareBtn.innerHTML = '<span>📤</span><span>Share</span>';
-                    shareBtn.onclick = () => shareCanvas(canvas, `whatsapp_status_${index + 1}.png`);
+                    shareBtn.onclick = () => shareCanvas(createCleanPageCanvas(index), `whatsapp_status_${index + 1}.png`);
 
                     const exportBtn = document.createElement('button');
                     exportBtn.className = 'text-xs bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 px-2.5 py-1 rounded transition flex items-center space-x-1';
                     exportBtn.innerHTML = '<span>📥</span><span>Save</span>';
-                    exportBtn.onclick = () => downloadCanvas(canvas, `whatsapp_status_${index + 1}.png`);
+                    exportBtn.onclick = () => downloadCanvas(createCleanPageCanvas(index), `whatsapp_status_${index + 1}.png`);
 
                     btnGroup.appendChild(shareBtn);
                     btnGroup.appendChild(exportBtn);
@@ -876,85 +1925,211 @@
                 existingCanvases.forEach((canvas, index) => {
                     canvas.width = w;
                     canvas.height = h;
-                    canvas.className = 'preview-canvas canvas-shadow rounded-lg bg-slate-900 border border-slate-800' + (imageLayers.length > 0 ? ' draggable-canvas' : '');
-                    drawCanvasContent(canvas, pagesWords[index] || [], w, h, font, fSize, fWidth, padding);
+                    canvas.dataset.pageIndex = index;
+                    canvas.className = 'preview-canvas canvas-shadow rounded-lg bg-slate-900 border border-slate-800 draggable-canvas';
+                    drawCanvasContent(canvas, pagesWords[index] || [], w, h, font, fSize, fWidth, padding, {
+                        showGuides: isDragging && activeDragCanvas === canvas
+                    });
                 });
             }
         }
 
-        function drawCanvasContent(canvas, lines, w, h, font, fSize, fWidth, padding) {
-            const ctx = canvas.getContext('2d');
-            const pageText = lines.join(' ');
-            const isRTL = containsRTL(pageText);
+        function drawTextBlock(ctx, lines, centerX, centerY, boxW, lineHeight, font, textColor, strokeColor, strokeWidth, textAlign, rotationDeg, opacity = 1) {
+            if (!lines || lines.length === 0) return;
+            const textContent = lines.join(' ');
+            const isRTL = containsRTL(textContent);
 
-            canvas.dir = isRTL ? 'rtl' : 'ltr';
+            ctx.save();
+            ctx.globalAlpha = opacity;
+            ctx.translate(centerX, centerY);
+            ctx.rotate(((parseFloat(rotationDeg) || 0) * Math.PI) / 180);
 
-            // 1. Background
-            ctx.fillStyle = state.bgColor;
-            ctx.fillRect(0, 0, w, h);
+            ctx.font = font;
+            ctx.textBaseline = 'middle';
+            if ('direction' in ctx) {
+                ctx.direction = isRTL ? 'rtl' : 'ltr';
+            }
 
-            // 2. Render Image Layers
-            imageLayers.forEach((layer) => {
-                const scale = (parseFloat(layer.scale) || 100) / 100;
-                const opacityVal = parseFloat(layer.opacity);
-                const opacity = isNaN(opacityVal) ? 1 : Math.max(0, Math.min(1, opacityVal / 100));
-                const radians = ((parseFloat(layer.rotation) || 0) * Math.PI) / 180;
+            let posX = 0;
+            if (textAlign === 'left') {
+                ctx.textAlign = 'left';
+                posX = -boxW / 2;
+            } else if (textAlign === 'right') {
+                ctx.textAlign = 'right';
+                posX = boxW / 2;
+            } else {
+                ctx.textAlign = 'center';
+                posX = 0;
+            }
 
-                const imgW = layer.img.width * scale;
-                const imgH = layer.img.height * scale;
-                
-                const cx = (typeof layer.cx === 'number' && !isNaN(layer.cx)) ? layer.cx : 0.5;
-                const cy = (typeof layer.cy === 'number' && !isNaN(layer.cy)) ? layer.cy : 0.5;
+            const totalHeight = lines.length * lineHeight;
+            const startY = -(totalHeight / 2) + (lineHeight / 2);
 
-                const centerX = cx * w;
-                const centerY = cy * h;
-
-                ctx.save();
-                ctx.globalAlpha = opacity;
-                
-                ctx.translate(centerX, centerY);
-                ctx.rotate(radians);
-                ctx.drawImage(layer.img, -imgW / 2, -imgH / 2, imgW, imgH);
-                ctx.restore();
+            lines.forEach((line, i) => {
+                const y = startY + (i * lineHeight);
+                if (strokeWidth > 0) {
+                    ctx.lineJoin = 'round';
+                    ctx.miterLimit = 2;
+                    ctx.strokeStyle = strokeColor || '#000000';
+                    ctx.lineWidth = strokeWidth * 2;
+                    ctx.strokeText(line, posX, y);
+                }
+                ctx.fillStyle = textColor || '#ffffff';
+                ctx.fillText(line, posX, y);
             });
 
-            // 3. Decorative Frame
+            ctx.restore();
+        }
+
+        function drawDecorativeFrame(ctx, w, h, fWidth) {
             if (fWidth > 0) {
                 ctx.strokeStyle = state.frameColor;
                 ctx.lineWidth = fWidth;
                 const offset = fWidth / 2;
                 ctx.strokeRect(offset, offset, w - fWidth, h - fWidth);
             }
+        }
 
-            // 4. Text
-            ctx.font = font;
-            ctx.fillStyle = state.textColor;
-            ctx.textBaseline = 'middle';
-            
-            if ('direction' in ctx) {
-                ctx.direction = isRTL ? 'rtl' : 'ltr';
-            }
+        function drawCanvasContent(canvas, lines, w, h, font, fSize, fWidth, padding, options = {}) {
+            const ctx = canvas.getContext('2d');
+            const pageText = (lines || []).join(' ');
+            const isRTL = containsRTL(pageText);
+            canvas.dir = isRTL ? 'rtl' : 'ltr';
 
-            const lineHeight = fSize * 1.35;
-            const totalTextHeight = lines.length * lineHeight;
-            let startY = (h - totalTextHeight) / 2 + (lineHeight / 2);
+            // 1. Background
+            ctx.fillStyle = state.bgColor;
+            ctx.fillRect(0, 0, w, h);
 
-            lines.forEach((line, i) => {
-                let currentAlign = alignment;
-                let posX = w / 2;
-                if (currentAlign === 'center') {
-                    ctx.textAlign = 'center';
-                    posX = w / 2;
-                } else if (currentAlign === 'left') {
-                    ctx.textAlign = isRTL ? 'right' : 'left';
-                    posX = padding + 10;
-                } else if (currentAlign === 'right') {
-                    ctx.textAlign = isRTL ? 'left' : 'right';
-                    posX = w - padding - 10;
+            // Place decorative frame right before the first text layer (preserves default background->images->frame->text)
+            let frameInsertIdx = layers.findIndex(l => l.type === 'main-text' || l.type === 'text');
+            if (frameInsertIdx === -1) frameInsertIdx = layers.length;
+
+            const maxDrawWidth = Math.max(40, w - (padding * 2));
+
+            layers.forEach((layer, idx) => {
+                if (idx === frameInsertIdx) {
+                    drawDecorativeFrame(ctx, w, h, fWidth);
                 }
 
-                ctx.fillText(line, posX, startY + (i * lineHeight));
+                if (layer.type === 'image') {
+                    if (!layer.img) return;
+                    const scale = (parseFloat(layer.scale) || 100) / 100;
+                    const opacityVal = parseFloat(layer.opacity);
+                    const opacity = isNaN(opacityVal) ? 1 : Math.max(0, Math.min(1, opacityVal / 100));
+                    const radians = ((parseFloat(layer.rotation) || 0) * Math.PI) / 180;
+
+                    const imgW = layer.img.width * scale;
+                    const imgH = layer.img.height * scale;
+                    const pos = getLayerPosition(layer);
+
+                    ctx.save();
+                    ctx.globalAlpha = opacity;
+                    ctx.translate(pos.cx * w, pos.cy * h);
+                    ctx.rotate(radians);
+                    ctx.drawImage(layer.img, -imgW / 2, -imgH / 2, imgW, imgH);
+                    ctx.restore();
+                } else if (layer.type === 'main-text') {
+                    if (lines && lines.some(l => l.trim() !== '')) {
+                        const pos = getLayerPosition(layer);
+                        const boxW = Math.max(40, maxDrawWidth * ((state.textWidth || 100) / 100));
+                        drawTextBlock(
+                            ctx,
+                            lines,
+                            pos.cx * w,
+                            pos.cy * h,
+                            boxW,
+                            fSize * 1.35,
+                            font,
+                            state.textColor,
+                            state.textStrokeColor,
+                            parseFloat(state.textStrokeWidth) || 0,
+                            alignment,
+                            state.textRotation || 0,
+                            1
+                        );
+                    }
+                } else if (layer.type === 'text') {
+                    const boxW = Math.max(40, maxDrawWidth * ((layer.boxWidth || 85) / 100));
+                    const extraFont = getExtraTextFont(layer);
+                    ctx.save();
+                    ctx.font = extraFont;
+                    const wrapped = wrapTextLines(ctx, layer.text || '', boxW);
+                    ctx.restore();
+
+                    if (wrapped.some(l => l.trim() !== '')) {
+                        const pos = getLayerPosition(layer);
+                        const opacityVal = parseFloat(layer.opacity);
+                        const opacity = isNaN(opacityVal) ? 1 : Math.max(0, Math.min(1, opacityVal / 100));
+                        drawTextBlock(
+                            ctx,
+                            wrapped,
+                            pos.cx * w,
+                            pos.cy * h,
+                            boxW,
+                            (layer.fontSize || 36) * 1.35,
+                            extraFont,
+                            layer.textColor || '#ffffff',
+                            layer.strokeColor || '#000000',
+                            parseFloat(layer.strokeWidth) || 0,
+                            layer.alignment || 'center',
+                            layer.rotation || 0,
+                            opacity
+                        );
+                    }
+                }
             });
+
+            if (frameInsertIdx === layers.length) {
+                drawDecorativeFrame(ctx, w, h, fWidth);
+            }
+
+            // Alignment / Snap Guides (preview-only during drag)
+            if (options.showGuides) {
+                ctx.save();
+                ctx.strokeStyle = 'rgba(52, 211, 153, 0.85)';
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([6, 4]);
+
+                if (snapGuideX) {
+                    ctx.beginPath();
+                    ctx.moveTo(w / 2, 0);
+                    ctx.lineTo(w / 2, h);
+                    ctx.stroke();
+                }
+                if (snapGuideY) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, h / 2);
+                    ctx.lineTo(w, h / 2);
+                    ctx.stroke();
+                }
+
+                const activeLayer = layers.find(l => l.id === activeLayerId);
+                if (activeLayer) {
+                    const bounds = getLayerBounds(activeLayer, lines, w, h, fWidth, padding, ctx);
+                    ctx.translate(bounds.centerX, bounds.centerY);
+                    ctx.rotate(bounds.rotationRad);
+                    ctx.strokeStyle = 'rgba(16, 185, 129, 0.9)';
+                    ctx.lineWidth = 1.5;
+                    ctx.strokeRect(-bounds.width / 2, -bounds.height / 2, bounds.width, bounds.height);
+                }
+                ctx.restore();
+            }
+        }
+
+        function createCleanPageCanvas(pageIndex = 0) {
+            const w = state.canvasWidth;
+            const h = state.canvasHeight;
+            const fSize = state.fontSize;
+            const fWidth = state.frameWidth;
+            const padding = fWidth + 24;
+            const font = getMainTextFont();
+            const lines = lastRenderedPagesWords[pageIndex] || [];
+
+            const cleanCanvas = document.createElement('canvas');
+            cleanCanvas.width = w;
+            cleanCanvas.height = h;
+            drawCanvasContent(cleanCanvas, lines, w, h, font, fSize, fWidth, padding, { showGuides: false });
+            return cleanCanvas;
         }
 
         async function shareCanvas(canvas, filename) {
@@ -984,16 +2159,520 @@
         }
 
         function exportAllPages() {
-            const canvases = pagesContainer.querySelectorAll('canvas');
-            canvases.forEach((canvas, idx) => {
+            const count = lastRenderedPagesWords.length || 1;
+            for (let idx = 0; idx < count; idx++) {
                 setTimeout(() => {
-                    downloadCanvas(canvas, `whatsapp_status_part_${idx + 1}.png`);
+                    downloadCanvas(createCleanPageCanvas(idx), `whatsapp_status_part_${idx + 1}.png`);
                 }, idx * 250);
+            }
+        }
+
+        // ==========================================
+        // Save & Load Creations / Templates Storage
+        // ==========================================
+        const TemplateStore = {
+            dbName: 'WhatsAppStatusStudioDB',
+            storeName: 'templates',
+            lsKey: 'whatsapp_status_studio_templates_v1',
+
+            openDB() {
+                return new Promise((resolve, reject) => {
+                    if (!('indexedDB' in window)) {
+                        reject(new Error('IndexedDB unavailable'));
+                        return;
+                    }
+                    const req = indexedDB.open(this.dbName, 1);
+                    req.onupgradeneeded = (e) => {
+                        const db = e.target.result;
+                        if (!db.objectStoreNames.contains(this.storeName)) {
+                            db.createObjectStore(this.storeName, { keyPath: 'id' });
+                        }
+                    };
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => reject(req.error || new Error('IndexedDB open failed'));
+                });
+            },
+
+            getLocalFallback() {
+                try {
+                    const raw = localStorage.getItem(this.lsKey);
+                    return raw ? JSON.parse(raw) : [];
+                } catch {
+                    return [];
+                }
+            },
+
+            setLocalFallback(list) {
+                localStorage.setItem(this.lsKey, JSON.stringify(list));
+            },
+
+            async getAll() {
+                try {
+                    const db = await this.openDB();
+                    return await new Promise((resolve, reject) => {
+                        const tx = db.transaction(this.storeName, 'readonly');
+                        const store = tx.objectStore(this.storeName);
+                        const req = store.getAll();
+                        req.onsuccess = () => {
+                            const items = (req.result || []).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+                            resolve(items);
+                        };
+                        req.onerror = () => reject(req.error);
+                    });
+                } catch {
+                    return this.getLocalFallback().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+                }
+            },
+
+            async put(record) {
+                try {
+                    const db = await this.openDB();
+                    return await new Promise((resolve, reject) => {
+                        const tx = db.transaction(this.storeName, 'readwrite');
+                        const store = tx.objectStore(this.storeName);
+                        const req = store.put(record);
+                        req.onsuccess = () => resolve(record);
+                        req.onerror = () => reject(req.error);
+                    });
+                } catch {
+                    const list = this.getLocalFallback();
+                    const idx = list.findIndex(item => item.id === record.id);
+                    if (idx >= 0) list[idx] = record;
+                    else list.unshift(record);
+                    this.setLocalFallback(list);
+                    return record;
+                }
+            },
+
+            async delete(id) {
+                try {
+                    const db = await this.openDB();
+                    return await new Promise((resolve, reject) => {
+                        const tx = db.transaction(this.storeName, 'readwrite');
+                        const store = tx.objectStore(this.storeName);
+                        const req = store.delete(id);
+                        req.onsuccess = () => resolve();
+                        req.onerror = () => reject(req.error);
+                    });
+                } catch {
+                    const list = this.getLocalFallback().filter(item => item.id !== id);
+                    this.setLocalFallback(list);
+                }
+            }
+        };
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const colorClasses = type === 'error'
+                ? 'bg-red-950/95 border-red-500/60 text-red-100'
+                : 'bg-slate-900/95 border-emerald-500/60 text-emerald-100';
+            toast.className = `px-4 py-2 rounded-xl border shadow-xl text-xs font-semibold transition-opacity duration-300 ${colorClasses}`;
+            toast.innerText = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 2400);
+        }
+
+        function generateThumbnail() {
+            const source = createCleanPageCanvas(0);
+            const maxDim = 220;
+            const scale = Math.min(maxDim / source.width, maxDim / source.height, 1);
+            const thumb = document.createElement('canvas');
+            thumb.width = Math.max(1, Math.round(source.width * scale));
+            thumb.height = Math.max(1, Math.round(source.height * scale));
+            const tCtx = thumb.getContext('2d');
+            tCtx.drawImage(source, 0, 0, thumb.width, thumb.height);
+            return thumb.toDataURL('image/jpeg', 0.78);
+        }
+
+        function serializeProject() {
+            return {
+                version: 2,
+                savedAt: Date.now(),
+                text: getActiveText(),
+                isBold: isBold,
+                alignment: alignment,
+                state: { ...state },
+                layers: layers.map(layer => {
+                    if (layer.type === 'image') {
+                        return {
+                            id: layer.id,
+                            type: 'image',
+                            name: layer.name,
+                            src: layer.src || (layer.img ? layer.img.src : ''),
+                            cx: layer.cx,
+                            cy: layer.cy,
+                            scale: layer.scale,
+                            opacity: layer.opacity,
+                            rotation: layer.rotation
+                        };
+                    }
+                    if (layer.type === 'text') {
+                        return { ...layer };
+                    }
+                    return { id: 'main-text', type: 'main-text', name: 'Main Text' };
+                })
+            };
+        }
+
+        function syncAllControlsFromState() {
+            syncFontFamily(state.fontFamily);
+            document.querySelectorAll('.fontSizeInput').forEach(el => el.value = state.fontSize);
+            syncTextColor(state.textColor);
+            updateBoldUI();
+            updateAlignmentUI();
+            syncTextStrokeColor(state.textStrokeColor);
+            document.querySelectorAll('.textStrokeWidthInput').forEach(el => el.value = state.textStrokeWidth);
+            document.querySelectorAll('.textStrokeWidthValDisplay').forEach(el => el.innerText = state.textStrokeWidth + 'px');
+            syncMainTextPositionControls();
+            document.querySelectorAll('.mainTextWidthRange').forEach(el => el.value = state.textWidth);
+            document.querySelectorAll('.numMainTextWidth').forEach(el => el.value = state.textWidth);
+            document.querySelectorAll('.mainTextWidthValDisplay').forEach(el => el.innerText = state.textWidth + '%');
+            document.querySelectorAll('.mainTextRotRange').forEach(el => el.value = state.textRotation);
+            document.querySelectorAll('.numMainTextRot').forEach(el => el.value = Math.round(state.textRotation));
+
+            document.querySelectorAll('.canvasWidthInput').forEach(el => el.value = state.canvasWidth);
+            document.querySelectorAll('.canvasHeightInput').forEach(el => el.value = state.canvasHeight);
+            syncBgColor(state.bgColor);
+            syncFrameColor(state.frameColor);
+            syncFrameWidth(state.frameWidth);
+
+            updateLayerUI();
+        }
+
+        async function loadProjectData(data, meta = null) {
+            if (!data || typeof data !== 'object') {
+                throw new Error('Invalid template format');
+            }
+
+            setMainText(data.text || '');
+            isBold = !!data.isBold;
+            alignment = data.alignment || 'center';
+
+            const loadedState = data.state || {};
+            state = {
+                fontFamily: loadedState.fontFamily || 'Rubik',
+                fontSize: parseInt(loadedState.fontSize, 10) || 32,
+                textColor: loadedState.textColor || '#ffffff',
+                canvasWidth: parseInt(loadedState.canvasWidth, 10) || 500,
+                canvasHeight: parseInt(loadedState.canvasHeight, 10) || 500,
+                bgColor: loadedState.bgColor || '#0f766e',
+                frameColor: loadedState.frameColor || '#ffffff',
+                frameWidth: (typeof loadedState.frameWidth === 'number') ? loadedState.frameWidth : (parseInt(loadedState.frameWidth, 10) || 0),
+                textX: (typeof loadedState.textX === 'number' && !isNaN(loadedState.textX)) ? loadedState.textX : 0.5,
+                textY: (typeof loadedState.textY === 'number' && !isNaN(loadedState.textY)) ? loadedState.textY : 0.5,
+                textWidth: (typeof loadedState.textWidth === 'number' && !isNaN(loadedState.textWidth)) ? loadedState.textWidth : 100,
+                textRotation: (typeof loadedState.textRotation === 'number' && !isNaN(loadedState.textRotation)) ? loadedState.textRotation : 0,
+                textStrokeWidth: (typeof loadedState.textStrokeWidth === 'number' && !isNaN(loadedState.textStrokeWidth)) ? loadedState.textStrokeWidth : 0,
+                textStrokeColor: loadedState.textStrokeColor || '#000000'
+            };
+
+            const rawLayers = Array.isArray(data.layers) ? data.layers : [{ id: 'main-text', type: 'main-text', name: 'Main Text' }];
+            const loadedLayers = await Promise.all(rawLayers.map(async (layer) => {
+                if (layer.type === 'image') {
+                    if (!layer.src) return null;
+                    const img = await new Promise((resolve) => {
+                        const image = new Image();
+                        image.onload = () => resolve(image);
+                        image.onerror = () => resolve(null);
+                        image.src = layer.src;
+                    });
+                    if (!img) return null;
+                    return {
+                        id: layer.id || ('img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+                        type: 'image',
+                        img: img,
+                        src: layer.src,
+                        name: layer.name || 'Image',
+                        cx: (typeof layer.cx === 'number') ? layer.cx : 0.5,
+                        cy: (typeof layer.cy === 'number') ? layer.cy : 0.5,
+                        scale: (typeof layer.scale === 'number') ? layer.scale : 100,
+                        opacity: (typeof layer.opacity === 'number') ? layer.opacity : 100,
+                        rotation: (typeof layer.rotation === 'number') ? layer.rotation : 0
+                    };
+                }
+                if (layer.type === 'text') {
+                    return {
+                        id: layer.id || ('txt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+                        type: 'text',
+                        name: layer.name || 'Text Layer',
+                        text: typeof layer.text === 'string' ? layer.text : '',
+                        cx: (typeof layer.cx === 'number') ? layer.cx : 0.5,
+                        cy: (typeof layer.cy === 'number') ? layer.cy : 0.5,
+                        boxWidth: (typeof layer.boxWidth === 'number') ? layer.boxWidth : 85,
+                        fontFamily: layer.fontFamily || 'Rubik',
+                        fontSize: (typeof layer.fontSize === 'number') ? layer.fontSize : 36,
+                        textColor: layer.textColor || '#ffffff',
+                        strokeColor: layer.strokeColor || '#000000',
+                        strokeWidth: (typeof layer.strokeWidth === 'number') ? layer.strokeWidth : 4,
+                        isBold: layer.isBold !== undefined ? !!layer.isBold : true,
+                        alignment: layer.alignment || 'center',
+                        opacity: (typeof layer.opacity === 'number') ? layer.opacity : 100,
+                        rotation: (typeof layer.rotation === 'number') ? layer.rotation : 0
+                    };
+                }
+                return { id: 'main-text', type: 'main-text', name: 'Main Text' };
+            }));
+
+            layers = loadedLayers.filter(Boolean);
+            if (!layers.some(l => l.type === 'main-text')) {
+                layers.push({ id: 'main-text', type: 'main-text', name: 'Main Text' });
+            }
+            activeLayerId = layers.length > 0 ? layers[layers.length - 1].id : 'main-text';
+
+            if (meta && meta.id) {
+                currentTemplateId = meta.id;
+                currentTemplateName = meta.name || '';
+            } else {
+                currentTemplateId = null;
+                currentTemplateName = (meta && meta.name) ? meta.name : '';
+            }
+
+            syncAllControlsFromState();
+            renderAllPages(true);
+            updateCanvasMaxHeight();
+        }
+
+        function updateModalHeaderState() {
+            const nameInput = document.getElementById('templateNameInput');
+            const updateBtn = document.getElementById('updateTemplateBtn');
+            const badge = document.getElementById('activeTemplateBadge');
+
+            if (nameInput && !nameInput.value && currentTemplateName) {
+                nameInput.value = currentTemplateName;
+            }
+            if (updateBtn) {
+                updateBtn.classList.toggle('hidden', !currentTemplateId);
+            }
+            if (badge) {
+                badge.innerText = currentTemplateId
+                    ? `Editing saved template: "${currentTemplateName}"`
+                    : 'Save your layout, styles, text, and images for reuse';
+            }
+        }
+
+        async function openTemplatesModal() {
+            const modal = document.getElementById('templatesModal');
+            const nameInput = document.getElementById('templateNameInput');
+            if (nameInput) nameInput.value = currentTemplateName || '';
+            updateModalHeaderState();
+            modal.classList.remove('hidden');
+            await renderTemplatesGrid();
+        }
+
+        function closeTemplatesModal() {
+            document.getElementById('templatesModal').classList.add('hidden');
+        }
+
+        function buildTemplateSummary() {
+            const imgCount = layers.filter(l => l.type === 'image').length;
+            const txtCount = layers.filter(l => l.type === 'text').length;
+            const parts = [`${state.canvasWidth}×${state.canvasHeight}`];
+            if (imgCount) parts.push(`${imgCount} img`);
+            if (txtCount) parts.push(`${txtCount} caption${txtCount > 1 ? 's' : ''}`);
+            return parts.join(' • ');
+        }
+
+        async function saveAsNewTemplate() {
+            const nameInput = document.getElementById('templateNameInput');
+            let name = nameInput ? nameInput.value.trim() : '';
+            if (!name) {
+                const snippet = getActiveText().trim().replace(/\s+/g, ' ').slice(0, 24);
+                name = snippet || `Creation ${new Date().toLocaleDateString()}`;
+                if (nameInput) nameInput.value = name;
+            }
+
+            const record = {
+                id: 'tpl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                name: name,
+                updatedAt: Date.now(),
+                thumbnail: generateThumbnail(),
+                summary: buildTemplateSummary(),
+                data: serializeProject()
+            };
+
+            try {
+                await TemplateStore.put(record);
+                currentTemplateId = record.id;
+                currentTemplateName = record.name;
+                updateModalHeaderState();
+                await renderTemplatesGrid();
+                showToast(`Saved "${record.name}"`);
+            } catch (err) {
+                showToast('Could not save creation (storage full or blocked)', 'error');
+            }
+        }
+
+        async function updateCurrentTemplate() {
+            if (!currentTemplateId) return saveAsNewTemplate();
+            const nameInput = document.getElementById('templateNameInput');
+            const name = (nameInput && nameInput.value.trim()) || currentTemplateName || 'Untitled Creation';
+
+            const record = {
+                id: currentTemplateId,
+                name: name,
+                updatedAt: Date.now(),
+                thumbnail: generateThumbnail(),
+                summary: buildTemplateSummary(),
+                data: serializeProject()
+            };
+
+            try {
+                await TemplateStore.put(record);
+                currentTemplateName = record.name;
+                updateModalHeaderState();
+                await renderTemplatesGrid();
+                showToast(`Updated "${record.name}"`);
+            } catch (err) {
+                showToast('Could not update creation', 'error');
+            }
+        }
+
+        async function loadSavedTemplate(id) {
+            const all = await TemplateStore.getAll();
+            const found = all.find(t => t.id === id);
+            if (!found) {
+                showToast('Template not found', 'error');
+                return;
+            }
+            try {
+                await loadProjectData(found.data, { id: found.id, name: found.name });
+                closeTemplatesModal();
+                showToast(`Loaded "${found.name}"`);
+            } catch (err) {
+                showToast('Failed to load template', 'error');
+            }
+        }
+
+        async function deleteSavedTemplate(id) {
+            const all = await TemplateStore.getAll();
+            const found = all.find(t => t.id === id);
+            const label = found ? found.name : 'this template';
+            if (!confirm(`Delete "${label}"?`)) return;
+
+            await TemplateStore.delete(id);
+            if (currentTemplateId === id) {
+                currentTemplateId = null;
+                currentTemplateName = '';
+                updateModalHeaderState();
+            }
+            await renderTemplatesGrid();
+            showToast(`Deleted "${label}"`);
+        }
+
+        function triggerJsonDownload(payload, filename) {
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        function exportCurrentTemplateFile() {
+            const nameInput = document.getElementById('templateNameInput');
+            const rawName = (nameInput && nameInput.value.trim()) || currentTemplateName || 'whatsapp_status_template';
+            const safeName = rawName.replace(/[^a-z0-9_\-\u0590-\u05FF]+/gi, '_').replace(/^_+|_+$/g, '') || 'template';
+            triggerJsonDownload({
+                name: rawName,
+                exportedAt: Date.now(),
+                ...serializeProject()
+            }, `${safeName}.json`);
+            showToast('Exported template JSON');
+        }
+
+        async function exportSavedTemplateFile(id) {
+            const all = await TemplateStore.getAll();
+            const found = all.find(t => t.id === id);
+            if (!found) return;
+            const safeName = (found.name || 'template').replace(/[^a-z0-9_\-\u0590-\u05FF]+/gi, '_').replace(/^_+|_+$/g, '') || 'template';
+            triggerJsonDownload({
+                name: found.name,
+                exportedAt: Date.now(),
+                ...found.data
+            }, `${safeName}.json`);
+            showToast(`Exported "${found.name}"`);
+        }
+
+        function importTemplateFile(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (ev) => {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    const importedName = parsed.name || file.name.replace(/\.json$/i, '');
+                    await loadProjectData(parsed, { name: importedName });
+                    const nameInput = document.getElementById('templateNameInput');
+                    if (nameInput) nameInput.value = importedName;
+                    updateModalHeaderState();
+                    closeTemplatesModal();
+                    showToast(`Imported "${importedName}"`);
+                } catch (err) {
+                    showToast('Invalid template JSON file', 'error');
+                }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        }
+
+        async function renderTemplatesGrid() {
+            const grid = document.getElementById('templatesGrid');
+            const countBadge = document.getElementById('templatesCountBadge');
+            if (!grid) return;
+
+            const list = await TemplateStore.getAll();
+            if (countBadge) countBadge.innerText = `${list.length} saved`;
+
+            if (list.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-slate-950/60 border border-dashed border-slate-700 rounded-xl p-8 text-center space-y-1.5">
+                        <div class="text-2xl">📂</div>
+                        <p class="text-xs md:text-sm font-semibold text-slate-300">No saved creations yet</p>
+                        <p class="text-[11px] text-slate-500">Enter a name above and click Save New to keep this design as a reusable template.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = '';
+            list.forEach((tpl) => {
+                const isCurrent = tpl.id === currentTemplateId;
+                const card = document.createElement('div');
+                card.className = `bg-slate-950/80 border rounded-xl overflow-hidden flex flex-col transition ${
+                    isCurrent ? 'border-emerald-500 ring-1 ring-emerald-500/40' : 'border-slate-800 hover:border-slate-600'
+                }`;
+
+                const dateStr = tpl.updatedAt ? new Date(tpl.updatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '';
+
+                card.innerHTML = `
+                    <div class="h-32 bg-slate-900 flex items-center justify-center overflow-hidden border-b border-slate-800 relative">
+                        ${tpl.thumbnail ? `<img src="${tpl.thumbnail}" alt="" class="max-h-full max-w-full object-contain">` : '<span class="text-2xl">🖼️</span>'}
+                        ${isCurrent ? '<span class="absolute top-1.5 right-1.5 bg-emerald-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">Current</span>' : ''}
+                    </div>
+                    <div class="p-2.5 flex-1 flex flex-col justify-between space-y-2">
+                        <div>
+                            <h3 class="text-xs font-bold text-white truncate" dir="auto">${escapeHtml(tpl.name)}</h3>
+                            <p class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(tpl.summary || '')}${dateStr ? ' • ' + escapeHtml(dateStr) : ''}</p>
+                        </div>
+                        <div class="flex items-center space-x-1.5 pt-1">
+                            <button onclick="loadSavedTemplate('${escapeHtml(tpl.id)}')" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold py-1.5 rounded-lg transition">Load</button>
+                            <button onclick="exportSavedTemplateFile('${escapeHtml(tpl.id)}')" title="Export .json" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-2 py-1.5 rounded-lg border border-slate-700 transition">⬇️</button>
+                            <button onclick="deleteSavedTemplate('${escapeHtml(tpl.id)}')" title="Delete" class="bg-slate-800 hover:bg-red-900 text-red-400 text-xs px-2 py-1.5 rounded-lg border border-slate-700 transition">🗑️</button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
             });
         }
 
         // Initial Initialization
-        updateLayerUI();
+        syncAllControlsFromState();
         renderAllPages(true);
         updateCanvasMaxHeight();
     </script>
