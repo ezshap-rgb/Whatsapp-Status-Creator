@@ -29,15 +29,21 @@
         }
 
         .accordion-content {
-            transition: max-height 0.2s ease-out, opacity 0.15s ease-out;
+            transition: max-height 0.2s ease-out, opacity 0.15s ease-out, padding 0.15s ease-out;
             max-height: 0;
             opacity: 0;
             overflow: hidden;
+            padding-top: 0;
+            padding-bottom: 0;
+            border-bottom: 0 solid #1e293b;
         }
         .accordion-content.open {
-            max-height: 60vh;
+            max-height: 45vh;
             opacity: 1;
             overflow-y: auto;
+            padding-top: 0.375rem;
+            padding-bottom: 0.5rem;
+            border-bottom-width: 1px;
         }
     </style>
 </head>
@@ -71,7 +77,7 @@
 
         <div class="md:hidden bg-slate-900/95 backdrop-blur-md">
             
-            <div id="tab-text" class="accordion-content px-3 py-2 space-y-1.5 border-b border-slate-800">
+            <div id="tab-text" class="accordion-content px-3 space-y-1.5">
                 <label class="block text-[10px] font-bold uppercase tracking-wider text-emerald-400">Status Text</label>
                 <textarea id="textInputMobile" rows="3" dir="auto" placeholder="Type or paste status text here..." class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-xs text-white resize-none"></textarea>
                 <p class="text-[10px] text-slate-400 leading-tight">
@@ -80,50 +86,64 @@
                 </p>
             </div>
 
-            <div id="tab-style" class="accordion-content px-3 py-2 space-y-2 border-b border-slate-800">
-                <div class="grid grid-cols-2 gap-2">
-                    <div>
-                        <span class="text-[10px] text-slate-400 block mb-0.5">Font</span>
-                        <select class="fontFamilySelect w-full bg-slate-800 border border-slate-700 rounded p-1 text-xs text-white" onchange="syncFontFamily(this.value); renderAllPages()">
-                            <optgroup label="Hebrew & Universal">
-                                <option value="Rubik" selected>Rubik (רוביק)</option>
-                                <option value="Heebo">Heebo (היבו)</option>
-                                <option value="Alef">Alef (אלף)</option>
-                                <option value="Varela Round">Varela Round (ורלה)</option>
-                                <option value="Frank Ruhl Libre">Frank Ruhl (פרנק ריהל)</option>
-                            </optgroup>
-                            <optgroup label="English / Latin">
-                                <option value="Inter">Inter (Modern)</option>
-                                <option value="Roboto">Roboto (Clean)</option>
-                                <option value="Lora">Lora (Serif)</option>
-                                <option value="Caveat">Caveat (Handwritten)</option>
-                                <option value="Montserrat">Montserrat (Bold)</option>
-                            </optgroup>
-                        </select>
+            <div id="tab-style" class="accordion-content px-3 space-y-1.5">
+                <div class="flex flex-wrap gap-1.5">
+                    <button type="button" onclick="toggleSubTab('mobile-format', 'mf-font')" data-subtab-group="mobile-format" data-subtab-target="mf-font" class="px-2.5 py-1 rounded-md border border-slate-700 bg-slate-800 text-[11px] font-semibold text-slate-300 transition flex items-center space-x-1">
+                        <span>🔤 Font</span><span class="subtab-chevron text-[10px]">▸</span>
+                    </button>
+                    <button type="button" onclick="toggleSubTab('mobile-format', 'mf-outline')" data-subtab-group="mobile-format" data-subtab-target="mf-outline" class="px-2.5 py-1 rounded-md border border-slate-700 bg-slate-800 text-[11px] font-semibold text-slate-300 transition flex items-center space-x-1">
+                        <span>✨ Outline</span><span class="subtab-chevron text-[10px]">▸</span>
+                    </button>
+                    <button type="button" onclick="toggleSubTab('mobile-format', 'mf-layout')" data-subtab-group="mobile-format" data-subtab-target="mf-layout" class="px-2.5 py-1 rounded-md border border-slate-700 bg-slate-800 text-[11px] font-semibold text-slate-300 transition flex items-center space-x-1">
+                        <span>📐 Layout</span><span class="subtab-chevron text-[10px]">▸</span>
+                    </button>
+                </div>
+
+                <div id="mf-font" class="hidden space-y-2 pt-1.5 border-t border-slate-800">
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <span class="text-[10px] text-slate-400 block mb-0.5">Font</span>
+                            <select class="fontFamilySelect w-full bg-slate-800 border border-slate-700 rounded p-1 text-xs text-white" onchange="syncFontFamily(this.value); renderAllPages()">
+                                <optgroup label="Hebrew & Universal">
+                                    <option value="Rubik" selected>Rubik (רוביק)</option>
+                                    <option value="Heebo">Heebo (היבו)</option>
+                                    <option value="Alef">Alef (אלף)</option>
+                                    <option value="Varela Round">Varela Round (ורלה)</option>
+                                    <option value="Frank Ruhl Libre">Frank Ruhl (פרנק ריהל)</option>
+                                </optgroup>
+                                <optgroup label="English / Latin">
+                                    <option value="Inter">Inter (Modern)</option>
+                                    <option value="Roboto">Roboto (Clean)</option>
+                                    <option value="Lora">Lora (Serif)</option>
+                                    <option value="Caveat">Caveat (Handwritten)</option>
+                                    <option value="Montserrat">Montserrat (Bold)</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-400 block mb-0.5">Font Size</span>
+                            <input type="number" class="fontSizeInput w-full bg-slate-800 border border-slate-700 rounded p-1 text-xs text-white" value="32" min="12" max="100" oninput="syncFontSize(this.value)" onblur="if(this.value===''){ syncFontSize(32); renderAllPages(); }">
+                        </div>
                     </div>
-                    <div>
-                        <span class="text-[10px] text-slate-400 block mb-0.5">Font Size</span>
-                        <input type="number" class="fontSizeInput w-full bg-slate-800 border border-slate-700 rounded p-1 text-xs text-white" value="32" min="12" max="100" oninput="syncFontSize(this.value)" onblur="if(this.value===''){ syncFontSize(32); renderAllPages(); }">
+
+                    <div class="flex items-center justify-between space-x-2">
+                        <div class="flex items-center space-x-1">
+                            <span class="text-[10px] text-slate-400">Color:</span>
+                            <input type="color" class="textColorInput w-6 h-6 rounded border-0 cursor-pointer bg-transparent" value="#ffffff" onchange="syncTextColor(this.value); renderAllPages()">
+                        </div>
+                        <button class="boldBtn px-2.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-xs font-bold text-slate-300 hover:bg-slate-700" onclick="toggleBold()">B</button>
+                        <div class="flex bg-slate-800 border border-slate-700 rounded overflow-hidden">
+                            <button onclick="setAlignment('left')" data-align="left" class="alignBtn px-2 py-0.5 hover:bg-slate-700 text-xs text-slate-300">Left</button>
+                            <button onclick="setAlignment('center')" data-align="center" class="alignBtn px-2 py-0.5 hover:bg-slate-700 text-xs text-slate-300 border-x border-slate-700">Center</button>
+                            <button onclick="setAlignment('right')" data-align="right" class="alignBtn px-2 py-0.5 hover:bg-slate-700 text-xs text-slate-300">Right</button>
+                        </div>
                     </div>
                 </div>
 
-                <div class="flex items-center justify-between space-x-2">
-                    <div class="flex items-center space-x-1">
-                        <span class="text-[10px] text-slate-400">Color:</span>
-                        <input type="color" class="textColorInput w-6 h-6 rounded border-0 cursor-pointer bg-transparent" value="#ffffff" onchange="syncTextColor(this.value); renderAllPages()">
-                    </div>
-                    <button class="boldBtn px-2.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-xs font-bold text-slate-300 hover:bg-slate-700" onclick="toggleBold()">B</button>
-                    <div class="flex bg-slate-800 border border-slate-700 rounded overflow-hidden">
-                        <button onclick="setAlignment('left')" data-align="left" class="alignBtn px-2 py-0.5 hover:bg-slate-700 text-xs text-slate-300">Left</button>
-                        <button onclick="setAlignment('center')" data-align="center" class="alignBtn px-2 py-0.5 hover:bg-slate-700 text-xs text-slate-300 border-x border-slate-700">Center</button>
-                        <button onclick="setAlignment('right')" data-align="right" class="alignBtn px-2 py-0.5 hover:bg-slate-700 text-xs text-slate-300">Right</button>
-                    </div>
-                </div>
-
-                <div class="pt-1.5 border-t border-slate-800 space-y-1.5">
+                <div id="mf-outline" class="hidden pt-1.5 border-t border-slate-800">
                     <div class="flex items-center justify-between space-x-2">
                         <span class="text-[10px] text-slate-400">Text Outline</span>
-                        <div class="flex items-center space-x-2 flex-1 max-w-[200px]">
+                        <div class="flex items-center space-x-2 flex-1 max-w-[210px]">
                             <input type="color" class="textStrokeColorInput w-5 h-5 rounded border-0 cursor-pointer bg-transparent shrink-0" value="#000000" onchange="syncTextStrokeColor(this.value)">
                             <input type="range" class="textStrokeWidthInput flex-1" min="0" max="10" step="0.5" value="0" oninput="syncTextStrokeWidth(this.value)">
                             <span class="textStrokeWidthValDisplay text-[10px] text-slate-300 w-7 text-right">0px</span>
@@ -131,45 +151,29 @@
                     </div>
                 </div>
 
-                <div class="pt-1.5 border-t border-slate-800 space-y-1.5">
+                <div id="mf-layout" class="hidden space-y-1.5 pt-1.5 border-t border-slate-800">
                     <div class="flex items-center justify-between">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Text Position &amp; Box</span>
-                        <span class="text-[10px] text-slate-400">Box: <span class="mainTextWidthValDisplay text-slate-200">100%</span></span>
+                        <span class="text-[10px] text-slate-400">Box Width: <span class="mainTextWidthValDisplay text-slate-200 font-semibold">100%</span></span>
+                        <button type="button" onclick="centerMainText()" class="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded text-[10px] text-emerald-400 font-semibold">Center</button>
                     </div>
-                    <div class="flex items-center space-x-2.5">
-                        <div class="grid grid-cols-3 gap-0.5 shrink-0 bg-slate-950 p-1 rounded border border-slate-800">
-                            <button onclick="snapMainText('left','top')" title="Top Left" class="w-6 h-6 text-[10px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">↖</button>
-                            <button onclick="snapMainText('center','top')" title="Top Center" class="w-6 h-6 text-[10px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">⬆</button>
-                            <button onclick="snapMainText('right','top')" title="Top Right" class="w-6 h-6 text-[10px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">↗</button>
-                            <button onclick="snapMainText('left','middle')" title="Middle Left" class="w-6 h-6 text-[10px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">⬅</button>
-                            <button onclick="snapMainText('center','middle')" title="Center" class="w-6 h-6 text-[10px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">⏺</button>
-                            <button onclick="snapMainText('right','middle')" title="Middle Right" class="w-6 h-6 text-[10px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">➡</button>
-                            <button onclick="snapMainText('left','bottom')" title="Bottom Left" class="w-6 h-6 text-[10px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">↙</button>
-                            <button onclick="snapMainText('center','bottom')" title="Bottom Center" class="w-6 h-6 text-[10px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">⬇</button>
-                            <button onclick="snapMainText('right','bottom')" title="Bottom Right" class="w-6 h-6 text-[10px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">↘</button>
-                        </div>
-                        <div class="flex-1 space-y-1">
-                            <div class="flex items-center space-x-1.5">
-                                <span class="text-[10px] text-slate-400 w-6">X%</span>
-                                <input type="range" class="mainTextXRange flex-1" min="0" max="100" value="50" oninput="syncMainTextX(this.value)">
-                                <input type="number" class="mainTextXInput w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[10px] text-white text-right" min="-50" max="150" value="50" oninput="syncMainTextX(this.value)" onblur="if(this.value===''){ syncMainTextX(50); }">
-                            </div>
-                            <div class="flex items-center space-x-1.5">
-                                <span class="text-[10px] text-slate-400 w-6">Y%</span>
-                                <input type="range" class="mainTextYRange flex-1" min="0" max="100" value="50" oninput="syncMainTextY(this.value)">
-                                <input type="number" class="mainTextYInput w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[10px] text-white text-right" min="-50" max="150" value="50" oninput="syncMainTextY(this.value)" onblur="if(this.value===''){ syncMainTextY(50); }">
-                            </div>
-                            <div class="flex items-center space-x-1.5">
-                                <span class="text-[10px] text-slate-400 w-6">W%</span>
-                                <input type="range" class="mainTextWidthRange flex-1" min="20" max="100" value="100" oninput="syncMainTextWidth(this.value)">
-                            </div>
-                        </div>
+                    <div class="flex items-center space-x-1.5">
+                        <span class="text-[10px] text-slate-400 w-6">X%</span>
+                        <input type="range" class="mainTextXRange flex-1" min="0" max="100" value="50" oninput="syncMainTextX(this.value)">
+                        <input type="number" class="mainTextXInput w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[10px] text-white text-right" min="-50" max="150" value="50" oninput="syncMainTextX(this.value)" onblur="if(this.value===''){ syncMainTextX(50); }">
                     </div>
-                    <p class="text-[10px] text-slate-500">Tip: Drag text or images directly on the canvas!</p>
+                    <div class="flex items-center space-x-1.5">
+                        <span class="text-[10px] text-slate-400 w-6">Y%</span>
+                        <input type="range" class="mainTextYRange flex-1" min="0" max="100" value="50" oninput="syncMainTextY(this.value)">
+                        <input type="number" class="mainTextYInput w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[10px] text-white text-right" min="-50" max="150" value="50" oninput="syncMainTextY(this.value)" onblur="if(this.value===''){ syncMainTextY(50); }">
+                    </div>
+                    <div class="flex items-center space-x-1.5">
+                        <span class="text-[10px] text-slate-400 w-6">W%</span>
+                        <input type="range" class="mainTextWidthRange flex-1" min="20" max="100" value="100" oninput="syncMainTextWidth(this.value)">
+                    </div>
                 </div>
             </div>
 
-            <div id="tab-canvas" class="accordion-content px-3 py-2 space-y-2 border-b border-slate-800">
+            <div id="tab-canvas" class="accordion-content px-3 space-y-2">
                 <div class="grid grid-cols-2 gap-2">
                     <div>
                         <span class="text-[10px] text-slate-400 block mb-0.5">Width (px)</span>
@@ -206,7 +210,7 @@
                 </div>
             </div>
 
-            <div id="tab-layers" class="accordion-content px-3 py-2 space-y-2 border-b border-slate-800">
+            <div id="tab-layers" class="accordion-content px-3 space-y-1.5">
                 <div class="flex justify-between items-center gap-1.5">
                     <span class="layerCountDisplay text-[10px] bg-slate-800 px-2 py-0.5 rounded text-slate-300">1 Layer</span>
                     <div class="flex items-center space-x-1.5">
@@ -220,9 +224,9 @@
                     </div>
                 </div>
 
-                <div class="layerListContainer space-y-1 max-h-24 overflow-y-auto pr-1"></div>
+                <div class="layerListContainer space-y-1 max-h-20 overflow-y-auto pr-1"></div>
 
-                <div class="selectedLayerControls hidden space-y-2 pt-1.5 border-t border-slate-800">
+                <div class="selectedLayerControls hidden space-y-1.5 pt-1.5 border-t border-slate-800">
                     <div class="flex items-center justify-between">
                         <span class="activeLayerTitle text-[11px] font-bold text-slate-300 truncate max-w-[160px]">Selected Layer</span>
                         <div class="flex space-x-1">
@@ -232,97 +236,131 @@
                         </div>
                     </div>
 
-                    <div class="space-y-1.5 bg-slate-950/60 p-2 rounded border border-slate-800">
+                    <div class="flex flex-wrap gap-1">
+                        <button type="button" onclick="toggleSubTab('mobile-layer', 'ml-position')" data-subtab-group="mobile-layer" data-subtab-target="ml-position" class="px-2 py-1 rounded-md border border-slate-700 bg-slate-800 text-[10px] font-semibold text-slate-300 transition flex items-center space-x-1">
+                            <span>📍 Position</span><span class="subtab-chevron text-[9px]">▸</span>
+                        </button>
+                        <button type="button" onclick="toggleSubTab('mobile-layer', 'ml-transform')" data-subtab-group="mobile-layer" data-subtab-target="ml-transform" class="px-2 py-1 rounded-md border border-slate-700 bg-slate-800 text-[10px] font-semibold text-slate-300 transition flex items-center space-x-1">
+                            <span>🎛️ Transform</span><span class="subtab-chevron text-[9px]">▸</span>
+                        </button>
+                        <button type="button" onclick="toggleSubTab('mobile-layer', 'ml-outline')" data-subtab-group="mobile-layer" data-subtab-target="ml-outline" class="subtab-btn-main-outline hidden px-2 py-1 rounded-md border border-slate-700 bg-slate-800 text-[10px] font-semibold text-slate-300 transition flex items-center space-x-1">
+                            <span>✨ Outline</span><span class="subtab-chevron text-[9px]">▸</span>
+                        </button>
+                        <button type="button" onclick="toggleSubTab('mobile-layer', 'ml-text')" data-subtab-group="mobile-layer" data-subtab-target="ml-text" class="subtab-btn-extra-text hidden px-2 py-1 rounded-md border border-slate-700 bg-slate-800 text-[10px] font-semibold text-slate-300 transition flex items-center space-x-1">
+                            <span>✏️ Text</span><span class="subtab-chevron text-[9px]">▸</span>
+                        </button>
+                    </div>
+
+                    <div id="ml-position" class="hidden space-y-1.5 bg-slate-950/60 p-2 rounded border border-slate-800">
                         <div class="flex justify-between items-center text-[10px]">
-                            <span class="font-bold uppercase tracking-wider text-emerald-400">Position &amp; Layout</span>
                             <span class="layerPosPxDisplay text-slate-400 font-mono">X: 250px • Y: 250px</span>
+                            <button type="button" onclick="centerActiveLayer()" class="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded text-[10px] text-emerald-400 font-semibold">Center</button>
                         </div>
-                        <div class="flex items-center space-x-2">
-                            <div class="grid grid-cols-3 gap-0.5 shrink-0 bg-slate-900 p-1 rounded border border-slate-800">
-                                <button onclick="snapActiveLayer('left','top')" title="Top Left" class="w-6 h-6 text-[10px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">↖</button>
-                                <button onclick="snapActiveLayer('center','top')" title="Top Center" class="w-6 h-6 text-[10px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">⬆</button>
-                                <button onclick="snapActiveLayer('right','top')" title="Top Right" class="w-6 h-6 text-[10px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">↗</button>
-                                <button onclick="snapActiveLayer('left','middle')" title="Middle Left" class="w-6 h-6 text-[10px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">⬅</button>
-                                <button onclick="snapActiveLayer('center','middle')" title="Center" class="w-6 h-6 text-[10px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">⏺</button>
-                                <button onclick="snapActiveLayer('right','middle')" title="Middle Right" class="w-6 h-6 text-[10px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">➡</button>
-                                <button onclick="snapActiveLayer('left','bottom')" title="Bottom Left" class="w-6 h-6 text-[10px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">↙</button>
-                                <button onclick="snapActiveLayer('center','bottom')" title="Bottom Center" class="w-6 h-6 text-[10px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">⬇</button>
-                                <button onclick="snapActiveLayer('right','bottom')" title="Bottom Right" class="w-6 h-6 text-[10px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">↘</button>
-                            </div>
-                            <div class="flex-1 space-y-1">
-                                <div class="flex items-center space-x-1.5">
-                                    <span class="text-[10px] text-slate-400 w-6">X%</span>
-                                    <input type="range" class="layerPosXRange flex-1" min="0" max="100" value="50" oninput="updateActiveLayer('cx', this.value)">
-                                    <input type="number" class="numLayerPosX w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[10px] text-white text-right" min="-50" max="150" value="50" oninput="updateActiveLayer('cx', this.value)" onblur="if(this.value===''){ updateActiveLayer('cx', 50); }">
+                        <div class="flex items-center space-x-1.5">
+                            <span class="text-[10px] text-slate-400 w-6">X%</span>
+                            <input type="range" class="layerPosXRange flex-1" min="0" max="100" value="50" oninput="updateActiveLayer('cx', this.value)">
+                            <input type="number" class="numLayerPosX w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[10px] text-white text-right" min="-50" max="150" value="50" oninput="updateActiveLayer('cx', this.value)" onblur="if(this.value===''){ updateActiveLayer('cx', 50); }">
+                        </div>
+                        <div class="flex items-center space-x-1.5">
+                            <span class="text-[10px] text-slate-400 w-6">Y%</span>
+                            <input type="range" class="layerPosYRange flex-1" min="0" max="100" value="50" oninput="updateActiveLayer('cy', this.value)">
+                            <input type="number" class="numLayerPosY w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[10px] text-white text-right" min="-50" max="150" value="50" oninput="updateActiveLayer('cy', this.value)" onblur="if(this.value===''){ updateActiveLayer('cy', 50); }">
+                        </div>
+                    </div>
+
+                    <div id="ml-transform" class="hidden bg-slate-950/60 p-2 rounded border border-slate-800">
+                        <div class="imageLayerOnlyControls space-y-2">
+                            <div>
+                                <div class="flex justify-between items-center text-[10px] text-slate-400 mb-0.5">
+                                    <span>Scale</span>
+                                    <div class="flex items-center space-x-1">
+                                        <input type="number" class="numImgScale w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[10px] text-white text-right" min="10" max="300" value="100" oninput="updateActiveLayer('scale', this.value)" onblur="if(this.value===''){ updateActiveLayer('scale', 100); }">
+                                        <span>%</span>
+                                    </div>
                                 </div>
-                                <div class="flex items-center space-x-1.5">
-                                    <span class="text-[10px] text-slate-400 w-6">Y%</span>
-                                    <input type="range" class="layerPosYRange flex-1" min="0" max="100" value="50" oninput="updateActiveLayer('cy', this.value)">
-                                    <input type="number" class="numLayerPosY w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[10px] text-white text-right" min="-50" max="150" value="50" oninput="updateActiveLayer('cy', this.value)" onblur="if(this.value===''){ updateActiveLayer('cy', 50); }">
+                                <input type="range" class="imgScaleRange w-full" min="10" max="300" value="100" oninput="updateActiveLayer('scale', this.value)">
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between items-center text-[10px] text-slate-400 mb-0.5">
+                                    <span>Opacity</span>
+                                    <div class="flex items-center space-x-1">
+                                        <input type="number" class="numImgOpacity w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[10px] text-white text-right" min="0" max="100" value="100" oninput="updateActiveLayer('opacity', this.value)" onblur="if(this.value===''){ updateActiveLayer('opacity', 100); }">
+                                        <span>%</span>
+                                    </div>
+                                </div>
+                                <input type="range" class="imgOpacityRange w-full" min="0" max="100" value="100" oninput="updateActiveLayer('opacity', this.value)">
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between items-center text-[10px] text-slate-400 mb-0.5">
+                                    <span>Rotation</span>
+                                    <div class="flex items-center space-x-1">
+                                        <input type="number" class="numImgRotation w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[10px] text-white text-right" min="0" max="360" value="0" oninput="updateActiveLayer('rotation', this.value)" onblur="if(this.value===''){ updateActiveLayer('rotation', 0); }">
+                                        <span>°</span>
+                                    </div>
+                                </div>
+                                <input type="range" class="imgRotationRange w-full" min="0" max="360" value="0" oninput="updateActiveLayer('rotation', this.value)">
+                            </div>
+                        </div>
+
+                        <div class="mainTextTransformControls hidden space-y-2">
+                            <div>
+                                <div class="flex justify-between items-center text-[10px] text-slate-400 mb-0.5">
+                                    <span>Box Width</span>
+                                    <div class="flex items-center space-x-1">
+                                        <input type="number" class="numMainTextWidth w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[10px] text-white text-right" min="20" max="100" value="100" oninput="syncMainTextWidth(this.value)" onblur="if(this.value===''){ syncMainTextWidth(100); }">
+                                        <span>%</span>
+                                    </div>
+                                </div>
+                                <input type="range" class="mainTextWidthRange w-full" min="20" max="100" value="100" oninput="syncMainTextWidth(this.value)">
+                            </div>
+                            <div>
+                                <div class="flex justify-between items-center text-[10px] text-slate-400 mb-0.5">
+                                    <span>Rotation</span>
+                                    <div class="flex items-center space-x-1">
+                                        <input type="number" class="numMainTextRot w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[10px] text-white text-right" min="0" max="360" value="0" oninput="syncMainTextRotation(this.value)" onblur="if(this.value===''){ syncMainTextRotation(0); }">
+                                        <span>°</span>
+                                    </div>
+                                </div>
+                                <input type="range" class="mainTextRotRange w-full" min="0" max="360" value="0" oninput="syncMainTextRotation(this.value)">
+                            </div>
+                        </div>
+
+                        <div class="extraTextTransformControls hidden space-y-2">
+                            <div>
+                                <div class="flex justify-between items-center text-[10px] text-slate-400 mb-0.5">
+                                    <span>Box Width</span>
+                                    <div class="flex items-center space-x-1">
+                                        <input type="number" class="numExtraTextBoxWidth w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[10px] text-white text-right" min="15" max="100" value="85" oninput="updateExtraTextLayer('boxWidth', this.value)" onblur="if(this.value===''){ updateExtraTextLayer('boxWidth', 85); }">
+                                        <span>%</span>
+                                    </div>
+                                </div>
+                                <input type="range" class="extraTextBoxWidthRange w-full" min="15" max="100" value="85" oninput="updateExtraTextLayer('boxWidth', this.value)">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <div class="flex justify-between text-[10px] text-slate-400 mb-0.5">
+                                        <span>Opacity</span>
+                                        <span class="extraTextOpacityValDisplay">100%</span>
+                                    </div>
+                                    <input type="range" class="extraTextOpacityRange w-full" min="0" max="100" value="100" oninput="updateExtraTextLayer('opacity', this.value)">
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-[10px] text-slate-400 mb-0.5">
+                                        <span>Rotation</span>
+                                        <span class="extraTextRotationValDisplay">0°</span>
+                                    </div>
+                                    <input type="range" class="extraTextRotationRange w-full" min="0" max="360" value="0" oninput="updateExtraTextLayer('rotation', this.value)">
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <div class="imageLayerOnlyControls space-y-2">
-                        <div>
-                            <div class="flex justify-between items-center text-[10px] text-slate-400 mb-0.5">
-                                <span>Scale</span>
-                                <div class="flex items-center space-x-1">
-                                    <input type="number" class="numImgScale w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[10px] text-white text-right" min="10" max="300" value="100" oninput="updateActiveLayer('scale', this.value)" onblur="if(this.value===''){ updateActiveLayer('scale', 100); }">
-                                    <span>%</span>
-                                </div>
-                            </div>
-                            <input type="range" class="imgScaleRange w-full" min="10" max="300" value="100" oninput="updateActiveLayer('scale', this.value)">
-                        </div>
-
-                        <div>
-                            <div class="flex justify-between items-center text-[10px] text-slate-400 mb-0.5">
-                                <span>Opacity</span>
-                                <div class="flex items-center space-x-1">
-                                    <input type="number" class="numImgOpacity w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[10px] text-white text-right" min="0" max="100" value="100" oninput="updateActiveLayer('opacity', this.value)" onblur="if(this.value===''){ updateActiveLayer('opacity', 100); }">
-                                    <span>%</span>
-                                </div>
-                            </div>
-                            <input type="range" class="imgOpacityRange w-full" min="0" max="100" value="100" oninput="updateActiveLayer('opacity', this.value)">
-                        </div>
-
-                        <div>
-                            <div class="flex justify-between items-center text-[10px] text-slate-400 mb-0.5">
-                                <span>Rotation</span>
-                                <div class="flex items-center space-x-1">
-                                    <input type="number" class="numImgRotation w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[10px] text-white text-right" min="0" max="360" value="0" oninput="updateActiveLayer('rotation', this.value)" onblur="if(this.value===''){ updateActiveLayer('rotation', 0); }">
-                                    <span>°</span>
-                                </div>
-                            </div>
-                            <input type="range" class="imgRotationRange w-full" min="0" max="360" value="0" oninput="updateActiveLayer('rotation', this.value)">
-                        </div>
-                    </div>
-
-                    <div class="mainTextOnlyControls hidden space-y-2">
-                        <div>
-                            <div class="flex justify-between items-center text-[10px] text-slate-400 mb-0.5">
-                                <span>Box Width</span>
-                                <div class="flex items-center space-x-1">
-                                    <input type="number" class="numMainTextWidth w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[10px] text-white text-right" min="20" max="100" value="100" oninput="syncMainTextWidth(this.value)" onblur="if(this.value===''){ syncMainTextWidth(100); }">
-                                    <span>%</span>
-                                </div>
-                            </div>
-                            <input type="range" class="mainTextWidthRange w-full" min="20" max="100" value="100" oninput="syncMainTextWidth(this.value)">
-                        </div>
-                        <div>
-                            <div class="flex justify-between items-center text-[10px] text-slate-400 mb-0.5">
-                                <span>Rotation</span>
-                                <div class="flex items-center space-x-1">
-                                    <input type="number" class="numMainTextRot w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[10px] text-white text-right" min="0" max="360" value="0" oninput="syncMainTextRotation(this.value)" onblur="if(this.value===''){ syncMainTextRotation(0); }">
-                                    <span>°</span>
-                                </div>
-                            </div>
-                            <input type="range" class="mainTextRotRange w-full" min="0" max="360" value="0" oninput="syncMainTextRotation(this.value)">
-                        </div>
+                    <div id="ml-outline" class="hidden bg-slate-950/60 p-2 rounded border border-slate-800">
                         <div class="flex items-center justify-between space-x-2">
                             <span class="text-[10px] text-slate-400">Outline</span>
-                            <div class="flex items-center space-x-2 flex-1 max-w-[180px]">
+                            <div class="flex items-center space-x-2 flex-1 max-w-[200px]">
                                 <input type="color" class="textStrokeColorInput w-5 h-5 rounded border-0 cursor-pointer bg-transparent shrink-0" value="#000000" onchange="syncTextStrokeColor(this.value)">
                                 <input type="range" class="textStrokeWidthInput flex-1" min="0" max="10" step="0.5" value="0" oninput="syncTextStrokeWidth(this.value)">
                                 <span class="textStrokeWidthValDisplay text-[10px] text-slate-300 w-7 text-right">0px</span>
@@ -330,7 +368,7 @@
                         </div>
                     </div>
 
-                    <div class="extraTextOnlyControls hidden space-y-2">
+                    <div id="ml-text" class="hidden space-y-2 bg-slate-950/60 p-2 rounded border border-slate-800">
                         <textarea class="extraTextContent w-full bg-slate-800 border border-slate-700 rounded p-1.5 text-xs text-white resize-none" rows="2" dir="auto" placeholder="Meme caption text..." oninput="updateExtraTextLayer('text', this.value)"></textarea>
                         <div class="grid grid-cols-2 gap-1.5">
                             <select class="extraTextFontSelect w-full bg-slate-800 border border-slate-700 rounded p-1 text-[11px] text-white" onchange="updateExtraTextLayer('fontFamily', this.value)">
@@ -369,32 +407,6 @@
                                 <input type="color" class="extraTextStrokeColor w-5 h-5 rounded border-0 cursor-pointer bg-transparent shrink-0" value="#000000" onchange="updateExtraTextLayer('strokeColor', this.value)">
                                 <input type="range" class="extraTextStrokeWidth flex-1" min="0" max="10" step="0.5" value="4" oninput="updateExtraTextLayer('strokeWidth', this.value)">
                                 <span class="extraTextStrokeWidthValDisplay text-[10px] text-slate-300 w-7 text-right">4px</span>
-                            </div>
-                        </div>
-                        <div>
-                            <div class="flex justify-between items-center text-[10px] text-slate-400 mb-0.5">
-                                <span>Box Width</span>
-                                <div class="flex items-center space-x-1">
-                                    <input type="number" class="numExtraTextBoxWidth w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[10px] text-white text-right" min="15" max="100" value="85" oninput="updateExtraTextLayer('boxWidth', this.value)" onblur="if(this.value===''){ updateExtraTextLayer('boxWidth', 85); }">
-                                    <span>%</span>
-                                </div>
-                            </div>
-                            <input type="range" class="extraTextBoxWidthRange w-full" min="15" max="100" value="85" oninput="updateExtraTextLayer('boxWidth', this.value)">
-                        </div>
-                        <div class="grid grid-cols-2 gap-2">
-                            <div>
-                                <div class="flex justify-between text-[10px] text-slate-400 mb-0.5">
-                                    <span>Opacity</span>
-                                    <span class="extraTextOpacityValDisplay">100%</span>
-                                </div>
-                                <input type="range" class="extraTextOpacityRange w-full" min="0" max="100" value="100" oninput="updateExtraTextLayer('opacity', this.value)">
-                            </div>
-                            <div>
-                                <div class="flex justify-between text-[10px] text-slate-400 mb-0.5">
-                                    <span>Rotation</span>
-                                    <span class="extraTextRotationValDisplay">0°</span>
-                                </div>
-                                <input type="range" class="extraTextRotationRange w-full" min="0" max="360" value="0" oninput="updateExtraTextLayer('rotation', this.value)">
                             </div>
                         </div>
                     </div>
@@ -475,35 +487,25 @@
                 <div class="pt-2 border-t border-slate-800 space-y-2">
                     <div class="flex items-center justify-between">
                         <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Text Position &amp; Box</span>
-                        <span class="text-[11px] text-slate-400">Box: <span class="mainTextWidthValDisplay text-slate-200">100%</span></span>
-                    </div>
-                    <div class="flex items-center space-x-3">
-                        <div class="grid grid-cols-3 gap-1 shrink-0 bg-slate-900 p-1 rounded border border-slate-700">
-                            <button onclick="snapMainText('left','top')" title="Top Left" class="w-6 h-6 text-[11px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">↖</button>
-                            <button onclick="snapMainText('center','top')" title="Top Center" class="w-6 h-6 text-[11px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">⬆</button>
-                            <button onclick="snapMainText('right','top')" title="Top Right" class="w-6 h-6 text-[11px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">↗</button>
-                            <button onclick="snapMainText('left','middle')" title="Middle Left" class="w-6 h-6 text-[11px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">⬅</button>
-                            <button onclick="snapMainText('center','middle')" title="Center" class="w-6 h-6 text-[11px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">⏺</button>
-                            <button onclick="snapMainText('right','middle')" title="Middle Right" class="w-6 h-6 text-[11px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">➡</button>
-                            <button onclick="snapMainText('left','bottom')" title="Bottom Left" class="w-6 h-6 text-[11px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">↙</button>
-                            <button onclick="snapMainText('center','bottom')" title="Bottom Center" class="w-6 h-6 text-[11px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">⬇</button>
-                            <button onclick="snapMainText('right','bottom')" title="Bottom Right" class="w-6 h-6 text-[11px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">↘</button>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-[11px] text-slate-400">Box: <span class="mainTextWidthValDisplay text-slate-200">100%</span></span>
+                            <button type="button" onclick="centerMainText()" class="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded text-[10px] text-emerald-400 font-semibold">Center</button>
                         </div>
-                        <div class="flex-1 space-y-1.5">
-                            <div class="flex items-center space-x-1.5">
-                                <span class="text-[11px] text-slate-400 w-6">X%</span>
-                                <input type="range" class="mainTextXRange flex-1" min="0" max="100" value="50" oninput="syncMainTextX(this.value)">
-                                <input type="number" class="mainTextXInput w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[11px] text-white text-right" min="-50" max="150" value="50" oninput="syncMainTextX(this.value)" onblur="if(this.value===''){ syncMainTextX(50); }">
-                            </div>
-                            <div class="flex items-center space-x-1.5">
-                                <span class="text-[11px] text-slate-400 w-6">Y%</span>
-                                <input type="range" class="mainTextYRange flex-1" min="0" max="100" value="50" oninput="syncMainTextY(this.value)">
-                                <input type="number" class="mainTextYInput w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[11px] text-white text-right" min="-50" max="150" value="50" oninput="syncMainTextY(this.value)" onblur="if(this.value===''){ syncMainTextY(50); }">
-                            </div>
-                            <div class="flex items-center space-x-1.5">
-                                <span class="text-[11px] text-slate-400 w-6">W%</span>
-                                <input type="range" class="mainTextWidthRange flex-1" min="20" max="100" value="100" oninput="syncMainTextWidth(this.value)">
-                            </div>
+                    </div>
+                    <div class="space-y-1.5">
+                        <div class="flex items-center space-x-1.5">
+                            <span class="text-[11px] text-slate-400 w-6">X%</span>
+                            <input type="range" class="mainTextXRange flex-1" min="0" max="100" value="50" oninput="syncMainTextX(this.value)">
+                            <input type="number" class="mainTextXInput w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[11px] text-white text-right" min="-50" max="150" value="50" oninput="syncMainTextX(this.value)" onblur="if(this.value===''){ syncMainTextX(50); }">
+                        </div>
+                        <div class="flex items-center space-x-1.5">
+                            <span class="text-[11px] text-slate-400 w-6">Y%</span>
+                            <input type="range" class="mainTextYRange flex-1" min="0" max="100" value="50" oninput="syncMainTextY(this.value)">
+                            <input type="number" class="mainTextYInput w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[11px] text-white text-right" min="-50" max="150" value="50" oninput="syncMainTextY(this.value)" onblur="if(this.value===''){ syncMainTextY(50); }">
+                        </div>
+                        <div class="flex items-center space-x-1.5">
+                            <span class="text-[11px] text-slate-400 w-6">W%</span>
+                            <input type="range" class="mainTextWidthRange flex-1" min="20" max="100" value="100" oninput="syncMainTextWidth(this.value)">
                         </div>
                     </div>
                     <p class="text-[10px] text-slate-500">Tip: Drag text or images directly on the canvas!</p>
@@ -577,96 +579,131 @@
                         </div>
                     </div>
 
-                    <div class="space-y-2 bg-slate-900/70 p-2.5 rounded-lg border border-slate-800">
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="toggleSubTab('desktop-layer', 'dl-position')" data-subtab-group="desktop-layer" data-subtab-target="dl-position" class="px-2.5 py-1 rounded-md border border-slate-700 bg-slate-800 text-[11px] font-semibold text-slate-300 transition flex items-center space-x-1">
+                            <span>📍 Position</span><span class="subtab-chevron text-[10px]">▸</span>
+                        </button>
+                        <button type="button" onclick="toggleSubTab('desktop-layer', 'dl-transform')" data-subtab-group="desktop-layer" data-subtab-target="dl-transform" class="px-2.5 py-1 rounded-md border border-slate-700 bg-slate-800 text-[11px] font-semibold text-slate-300 transition flex items-center space-x-1">
+                            <span>🎛️ Transform</span><span class="subtab-chevron text-[10px]">▸</span>
+                        </button>
+                        <button type="button" onclick="toggleSubTab('desktop-layer', 'dl-outline')" data-subtab-group="desktop-layer" data-subtab-target="dl-outline" class="subtab-btn-main-outline hidden px-2.5 py-1 rounded-md border border-slate-700 bg-slate-800 text-[11px] font-semibold text-slate-300 transition flex items-center space-x-1">
+                            <span>✨ Outline</span><span class="subtab-chevron text-[10px]">▸</span>
+                        </button>
+                        <button type="button" onclick="toggleSubTab('desktop-layer', 'dl-text')" data-subtab-group="desktop-layer" data-subtab-target="dl-text" class="subtab-btn-extra-text hidden px-2.5 py-1 rounded-md border border-slate-700 bg-slate-800 text-[11px] font-semibold text-slate-300 transition flex items-center space-x-1">
+                            <span>✏️ Text</span><span class="subtab-chevron text-[10px]">▸</span>
+                        </button>
+                    </div>
+
+                    <div id="dl-position" class="hidden space-y-2 bg-slate-900/70 p-2.5 rounded-lg border border-slate-800">
                         <div class="flex justify-between items-center text-[11px]">
-                            <span class="font-bold uppercase tracking-wider text-emerald-400">Position &amp; Layout</span>
                             <span class="layerPosPxDisplay text-slate-400 font-mono text-[10px]">X: 250px • Y: 250px</span>
+                            <button type="button" onclick="centerActiveLayer()" class="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded text-[10px] text-emerald-400 font-semibold">Center</button>
                         </div>
-                        <div class="flex items-center space-x-2.5">
-                            <div class="grid grid-cols-3 gap-1 shrink-0 bg-slate-950 p-1 rounded border border-slate-800">
-                                <button onclick="snapActiveLayer('left','top')" title="Top Left" class="w-6 h-6 text-[11px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">↖</button>
-                                <button onclick="snapActiveLayer('center','top')" title="Top Center" class="w-6 h-6 text-[11px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">⬆</button>
-                                <button onclick="snapActiveLayer('right','top')" title="Top Right" class="w-6 h-6 text-[11px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">↗</button>
-                                <button onclick="snapActiveLayer('left','middle')" title="Middle Left" class="w-6 h-6 text-[11px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">⬅</button>
-                                <button onclick="snapActiveLayer('center','middle')" title="Center" class="w-6 h-6 text-[11px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">⏺</button>
-                                <button onclick="snapActiveLayer('right','middle')" title="Middle Right" class="w-6 h-6 text-[11px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">➡</button>
-                                <button onclick="snapActiveLayer('left','bottom')" title="Bottom Left" class="w-6 h-6 text-[11px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">↙</button>
-                                <button onclick="snapActiveLayer('center','bottom')" title="Bottom Center" class="w-6 h-6 text-[11px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">⬇</button>
-                                <button onclick="snapActiveLayer('right','bottom')" title="Bottom Right" class="w-6 h-6 text-[11px] bg-slate-800 hover:bg-emerald-700 rounded text-slate-200">↘</button>
+                        <div class="space-y-1.5">
+                            <div class="flex items-center space-x-1.5">
+                                <span class="text-[11px] text-slate-400 w-6">X%</span>
+                                <input type="range" class="layerPosXRange flex-1" min="0" max="100" value="50" oninput="updateActiveLayer('cx', this.value)">
+                                <input type="number" class="numLayerPosX w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[11px] text-white text-right" min="-50" max="150" value="50" oninput="updateActiveLayer('cx', this.value)" onblur="if(this.value===''){ updateActiveLayer('cx', 50); }">
                             </div>
-                            <div class="flex-1 space-y-1.5">
-                                <div class="flex items-center space-x-1.5">
-                                    <span class="text-[11px] text-slate-400 w-6">X%</span>
-                                    <input type="range" class="layerPosXRange flex-1" min="0" max="100" value="50" oninput="updateActiveLayer('cx', this.value)">
-                                    <input type="number" class="numLayerPosX w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[11px] text-white text-right" min="-50" max="150" value="50" oninput="updateActiveLayer('cx', this.value)" onblur="if(this.value===''){ updateActiveLayer('cx', 50); }">
+                            <div class="flex items-center space-x-1.5">
+                                <span class="text-[11px] text-slate-400 w-6">Y%</span>
+                                <input type="range" class="layerPosYRange flex-1" min="0" max="100" value="50" oninput="updateActiveLayer('cy', this.value)">
+                                <input type="number" class="numLayerPosY w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[11px] text-white text-right" min="-50" max="150" value="50" oninput="updateActiveLayer('cy', this.value)" onblur="if(this.value===''){ updateActiveLayer('cy', 50); }">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="dl-transform" class="hidden bg-slate-900/70 p-2.5 rounded-lg border border-slate-800">
+                        <div class="imageLayerOnlyControls space-y-2.5">
+                            <div>
+                                <div class="flex justify-between items-center text-xs text-slate-400 mb-1">
+                                    <span>Scale</span>
+                                    <div class="flex items-center space-x-1">
+                                        <input type="number" class="numImgScale w-14 bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 text-xs text-white text-right" min="10" max="300" value="100" oninput="updateActiveLayer('scale', this.value)" onblur="if(this.value===''){ updateActiveLayer('scale', 100); }">
+                                        <span>%</span>
+                                    </div>
                                 </div>
-                                <div class="flex items-center space-x-1.5">
-                                    <span class="text-[11px] text-slate-400 w-6">Y%</span>
-                                    <input type="range" class="layerPosYRange flex-1" min="0" max="100" value="50" oninput="updateActiveLayer('cy', this.value)">
-                                    <input type="number" class="numLayerPosY w-12 bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-[11px] text-white text-right" min="-50" max="150" value="50" oninput="updateActiveLayer('cy', this.value)" onblur="if(this.value===''){ updateActiveLayer('cy', 50); }">
+                                <input type="range" class="imgScaleRange w-full" min="10" max="300" value="100" oninput="updateActiveLayer('scale', this.value)">
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between items-center text-xs text-slate-400 mb-1">
+                                    <span>Opacity</span>
+                                    <div class="flex items-center space-x-1">
+                                        <input type="number" class="numImgOpacity w-14 bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 text-xs text-white text-right" min="0" max="100" value="100" oninput="updateActiveLayer('opacity', this.value)" onblur="if(this.value===''){ updateActiveLayer('opacity', 100); }">
+                                        <span>%</span>
+                                    </div>
+                                </div>
+                                <input type="range" class="imgOpacityRange w-full" min="0" max="100" value="100" oninput="updateActiveLayer('opacity', this.value)">
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between items-center text-xs text-slate-400 mb-1">
+                                    <span>Rotation</span>
+                                    <div class="flex items-center space-x-1">
+                                        <input type="number" class="numImgRotation w-14 bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 text-xs text-white text-right" min="0" max="360" value="0" oninput="updateActiveLayer('rotation', this.value)" onblur="if(this.value===''){ updateActiveLayer('rotation', 0); }">
+                                        <span>°</span>
+                                    </div>
+                                </div>
+                                <input type="range" class="imgRotationRange w-full" min="0" max="360" value="0" oninput="updateActiveLayer('rotation', this.value)">
+                            </div>
+                        </div>
+
+                        <div class="mainTextTransformControls hidden space-y-2.5">
+                            <div>
+                                <div class="flex justify-between items-center text-xs text-slate-400 mb-1">
+                                    <span>Box Width</span>
+                                    <div class="flex items-center space-x-1">
+                                        <input type="number" class="numMainTextWidth w-14 bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 text-xs text-white text-right" min="20" max="100" value="100" oninput="syncMainTextWidth(this.value)" onblur="if(this.value===''){ syncMainTextWidth(100); }">
+                                        <span>%</span>
+                                    </div>
+                                </div>
+                                <input type="range" class="mainTextWidthRange w-full" min="20" max="100" value="100" oninput="syncMainTextWidth(this.value)">
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between items-center text-xs text-slate-400 mb-1">
+                                    <span>Rotation</span>
+                                    <div class="flex items-center space-x-1">
+                                        <input type="number" class="numMainTextRot w-14 bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 text-xs text-white text-right" min="0" max="360" value="0" oninput="syncMainTextRotation(this.value)" onblur="if(this.value===''){ syncMainTextRotation(0); }">
+                                        <span>°</span>
+                                    </div>
+                                </div>
+                                <input type="range" class="mainTextRotRange w-full" min="0" max="360" value="0" oninput="syncMainTextRotation(this.value)">
+                            </div>
+                        </div>
+
+                        <div class="extraTextTransformControls hidden space-y-2.5">
+                            <div>
+                                <div class="flex justify-between items-center text-xs text-slate-400 mb-1">
+                                    <span>Box Width</span>
+                                    <div class="flex items-center space-x-1">
+                                        <input type="number" class="numExtraTextBoxWidth w-14 bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 text-xs text-white text-right" min="15" max="100" value="85" oninput="updateExtraTextLayer('boxWidth', this.value)" onblur="if(this.value===''){ updateExtraTextLayer('boxWidth', 85); }">
+                                        <span>%</span>
+                                    </div>
+                                </div>
+                                <input type="range" class="extraTextBoxWidthRange w-full" min="15" max="100" value="85" oninput="updateExtraTextLayer('boxWidth', this.value)">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <div class="flex justify-between text-xs text-slate-400 mb-1">
+                                        <span>Opacity</span>
+                                        <span class="extraTextOpacityValDisplay">100%</span>
+                                    </div>
+                                    <input type="range" class="extraTextOpacityRange w-full" min="0" max="100" value="100" oninput="updateExtraTextLayer('opacity', this.value)">
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs text-slate-400 mb-1">
+                                        <span>Rotation</span>
+                                        <span class="extraTextRotationValDisplay">0°</span>
+                                    </div>
+                                    <input type="range" class="extraTextRotationRange w-full" min="0" max="360" value="0" oninput="updateExtraTextLayer('rotation', this.value)">
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <div class="imageLayerOnlyControls space-y-2.5">
-                        <div>
-                            <div class="flex justify-between items-center text-xs text-slate-400 mb-1">
-                                <span>Scale</span>
-                                <div class="flex items-center space-x-1">
-                                    <input type="number" class="numImgScale w-14 bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 text-xs text-white text-right" min="10" max="300" value="100" oninput="updateActiveLayer('scale', this.value)" onblur="if(this.value===''){ updateActiveLayer('scale', 100); }">
-                                    <span>%</span>
-                                </div>
-                            </div>
-                            <input type="range" class="imgScaleRange w-full" min="10" max="300" value="100" oninput="updateActiveLayer('scale', this.value)">
-                        </div>
-
-                        <div>
-                            <div class="flex justify-between items-center text-xs text-slate-400 mb-1">
-                                <span>Opacity</span>
-                                <div class="flex items-center space-x-1">
-                                    <input type="number" class="numImgOpacity w-14 bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 text-xs text-white text-right" min="0" max="100" value="100" oninput="updateActiveLayer('opacity', this.value)" onblur="if(this.value===''){ updateActiveLayer('opacity', 100); }">
-                                    <span>%</span>
-                                </div>
-                            </div>
-                            <input type="range" class="imgOpacityRange w-full" min="0" max="100" value="100" oninput="updateActiveLayer('opacity', this.value)">
-                        </div>
-
-                        <div>
-                            <div class="flex justify-between items-center text-xs text-slate-400 mb-1">
-                                <span>Rotation</span>
-                                <div class="flex items-center space-x-1">
-                                    <input type="number" class="numImgRotation w-14 bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 text-xs text-white text-right" min="0" max="360" value="0" oninput="updateActiveLayer('rotation', this.value)" onblur="if(this.value===''){ updateActiveLayer('rotation', 0); }">
-                                    <span>°</span>
-                                </div>
-                            </div>
-                            <input type="range" class="imgRotationRange w-full" min="0" max="360" value="0" oninput="updateActiveLayer('rotation', this.value)">
-                        </div>
-                    </div>
-
-                    <div class="mainTextOnlyControls hidden space-y-2.5">
-                        <div>
-                            <div class="flex justify-between items-center text-xs text-slate-400 mb-1">
-                                <span>Box Width</span>
-                                <div class="flex items-center space-x-1">
-                                    <input type="number" class="numMainTextWidth w-14 bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 text-xs text-white text-right" min="20" max="100" value="100" oninput="syncMainTextWidth(this.value)" onblur="if(this.value===''){ syncMainTextWidth(100); }">
-                                    <span>%</span>
-                                </div>
-                            </div>
-                            <input type="range" class="mainTextWidthRange w-full" min="20" max="100" value="100" oninput="syncMainTextWidth(this.value)">
-                        </div>
-
-                        <div>
-                            <div class="flex justify-between items-center text-xs text-slate-400 mb-1">
-                                <span>Rotation</span>
-                                <div class="flex items-center space-x-1">
-                                    <input type="number" class="numMainTextRot w-14 bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 text-xs text-white text-right" min="0" max="360" value="0" oninput="syncMainTextRotation(this.value)" onblur="if(this.value===''){ syncMainTextRotation(0); }">
-                                    <span>°</span>
-                                </div>
-                            </div>
-                            <input type="range" class="mainTextRotRange w-full" min="0" max="360" value="0" oninput="syncMainTextRotation(this.value)">
-                        </div>
-
+                    <div id="dl-outline" class="hidden bg-slate-900/70 p-2.5 rounded-lg border border-slate-800">
                         <div class="flex items-center justify-between space-x-2">
                             <span class="text-xs text-slate-400">Outline</span>
                             <div class="flex items-center space-x-2 flex-1 max-w-[180px]">
@@ -677,7 +714,7 @@
                         </div>
                     </div>
 
-                    <div class="extraTextOnlyControls hidden space-y-2.5">
+                    <div id="dl-text" class="hidden space-y-2.5 bg-slate-900/70 p-2.5 rounded-lg border border-slate-800">
                         <textarea class="extraTextContent w-full bg-slate-800 border border-slate-700 rounded p-2 text-xs text-white resize-none" rows="2" dir="auto" placeholder="Meme caption text..." oninput="updateExtraTextLayer('text', this.value)"></textarea>
                         <div class="grid grid-cols-2 gap-2">
                             <select class="extraTextFontSelect w-full bg-slate-800 border border-slate-700 rounded p-1.5 text-xs text-white" onchange="updateExtraTextLayer('fontFamily', this.value)">
@@ -716,32 +753,6 @@
                                 <input type="color" class="extraTextStrokeColor w-6 h-6 rounded border-0 cursor-pointer bg-transparent shrink-0" value="#000000" onchange="updateExtraTextLayer('strokeColor', this.value)">
                                 <input type="range" class="extraTextStrokeWidth flex-1" min="0" max="10" step="0.5" value="4" oninput="updateExtraTextLayer('strokeWidth', this.value)">
                                 <span class="extraTextStrokeWidthValDisplay text-[11px] text-slate-300 w-8 text-right">4px</span>
-                            </div>
-                        </div>
-                        <div>
-                            <div class="flex justify-between items-center text-xs text-slate-400 mb-1">
-                                <span>Box Width</span>
-                                <div class="flex items-center space-x-1">
-                                    <input type="number" class="numExtraTextBoxWidth w-14 bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 text-xs text-white text-right" min="15" max="100" value="85" oninput="updateExtraTextLayer('boxWidth', this.value)" onblur="if(this.value===''){ updateExtraTextLayer('boxWidth', 85); }">
-                                    <span>%</span>
-                                </div>
-                            </div>
-                            <input type="range" class="extraTextBoxWidthRange w-full" min="15" max="100" value="85" oninput="updateExtraTextLayer('boxWidth', this.value)">
-                        </div>
-                        <div class="grid grid-cols-2 gap-2">
-                            <div>
-                                <div class="flex justify-between text-xs text-slate-400 mb-1">
-                                    <span>Opacity</span>
-                                    <span class="extraTextOpacityValDisplay">100%</span>
-                                </div>
-                                <input type="range" class="extraTextOpacityRange w-full" min="0" max="100" value="100" oninput="updateExtraTextLayer('opacity', this.value)">
-                            </div>
-                            <div>
-                                <div class="flex justify-between text-xs text-slate-400 mb-1">
-                                    <span>Rotation</span>
-                                    <span class="extraTextRotationValDisplay">0°</span>
-                                </div>
-                                <input type="range" class="extraTextRotationRange w-full" min="0" max="360" value="0" oninput="updateExtraTextLayer('rotation', this.value)">
                             </div>
                         </div>
                     </div>
@@ -888,11 +899,47 @@
         function updateCanvasMaxHeight() {
             if (window.innerWidth < 768) {
                 const headerHeight = appHeader.offsetHeight;
-                const availableHeight = window.innerHeight - headerHeight - 70;
+                const availableHeight = window.innerHeight - headerHeight - 56;
                 document.documentElement.style.setProperty('--canvas-max-h', `${Math.max(availableHeight, 180)}px`);
             } else {
                 document.documentElement.style.setProperty('--canvas-max-h', 'calc(100vh - 180px)');
             }
+        }
+
+        function setSubTabBtnState(btn, isActive) {
+            btn.classList.toggle('bg-emerald-600/25', isActive);
+            btn.classList.toggle('border-emerald-500', isActive);
+            btn.classList.toggle('text-emerald-300', isActive);
+            btn.classList.toggle('bg-slate-800', !isActive);
+            btn.classList.toggle('border-slate-700', !isActive);
+            btn.classList.toggle('text-slate-300', !isActive);
+            const chevron = btn.querySelector('.subtab-chevron');
+            if (chevron) chevron.innerText = isActive ? '▾' : '▸';
+        }
+
+        function closeSubTabGroup(group) {
+            document.querySelectorAll(`[data-subtab-group="${group}"]`).forEach(btn => {
+                setSubTabBtnState(btn, false);
+                const panel = document.getElementById(btn.dataset.subtabTarget);
+                if (panel) panel.classList.add('hidden');
+            });
+        }
+
+        function toggleSubTab(group, panelId) {
+            const targetPanel = document.getElementById(panelId);
+            if (!targetPanel) return;
+            const willOpen = targetPanel.classList.contains('hidden');
+
+            closeSubTabGroup(group);
+
+            if (willOpen) {
+                targetPanel.classList.remove('hidden');
+                const activeBtn = document.querySelector(`[data-subtab-group="${group}"][data-subtab-target="${panelId}"]`);
+                if (activeBtn) setSubTabBtnState(activeBtn, true);
+            }
+
+            updateCanvasMaxHeight();
+            setTimeout(updateCanvasMaxHeight, 60);
         }
 
         function toggleTab(tabId) {
@@ -1499,12 +1546,32 @@
             document.querySelectorAll('.imageLayerOnlyControls').forEach(el => {
                 el.classList.toggle('hidden', activeLayer.type !== 'image');
             });
-            document.querySelectorAll('.mainTextOnlyControls').forEach(el => {
+            document.querySelectorAll('.mainTextTransformControls').forEach(el => {
                 el.classList.toggle('hidden', activeLayer.type !== 'main-text');
             });
-            document.querySelectorAll('.extraTextOnlyControls').forEach(el => {
+            document.querySelectorAll('.extraTextTransformControls').forEach(el => {
                 el.classList.toggle('hidden', activeLayer.type !== 'text');
             });
+            document.querySelectorAll('.subtab-btn-main-outline').forEach(btn => {
+                btn.classList.toggle('hidden', activeLayer.type !== 'main-text');
+            });
+            document.querySelectorAll('.subtab-btn-extra-text').forEach(btn => {
+                btn.classList.toggle('hidden', activeLayer.type !== 'text');
+            });
+
+            // Auto-close invalid sub-tabs when switching layer types
+            if (activeLayer.type !== 'main-text') {
+                const mlOutline = document.getElementById('ml-outline');
+                if (mlOutline && !mlOutline.classList.contains('hidden')) closeSubTabGroup('mobile-layer');
+                const dlOutline = document.getElementById('dl-outline');
+                if (dlOutline && !dlOutline.classList.contains('hidden')) toggleSubTab('desktop-layer', 'dl-position');
+            }
+            if (activeLayer.type !== 'text') {
+                const mlText = document.getElementById('ml-text');
+                if (mlText && !mlText.classList.contains('hidden')) closeSubTabGroup('mobile-layer');
+                const dlText = document.getElementById('dl-text');
+                if (dlText && !dlText.classList.contains('hidden')) toggleSubTab('desktop-layer', 'dl-position');
+            }
 
             syncActiveLayerPositionControls();
 
@@ -1607,55 +1674,21 @@
             };
         }
 
-        function snapLayerPosition(layerId, hAlign, vAlign) {
-            const layer = layers.find(l => l.id === layerId);
-            if (!layer) return;
-
-            const w = state.canvasWidth;
-            const h = state.canvasHeight;
-            const fWidth = state.frameWidth;
-            const padding = fWidth + 24;
-            const inset = layer.type === 'image' ? fWidth : padding;
-
-            const tempCanvas = document.createElement('canvas');
-            const ctx = tempCanvas.getContext('2d');
-            const lines = lastRenderedPagesWords[0] || [];
-            const bounds = getLayerBounds(layer, lines, w, h, fWidth, padding, ctx);
-
-            const pos = getLayerPosition(layer);
-            let cx = pos.cx;
-            let cy = pos.cy;
-
-            if (hAlign === 'left') {
-                cx = (inset + bounds.width / 2) / w;
-            } else if (hAlign === 'center') {
-                cx = 0.5;
-            } else if (hAlign === 'right') {
-                cx = (w - inset - bounds.width / 2) / w;
-            }
-
-            if (vAlign === 'top') {
-                cy = (inset + bounds.height / 2) / h;
-            } else if (vAlign === 'middle') {
-                cy = 0.5;
-            } else if (vAlign === 'bottom') {
-                cy = (h - inset - bounds.height / 2) / h;
-            }
-
-            setLayerPosition(layer, cx, cy);
-
-            if (layer.type === 'main-text') syncMainTextPositionControls();
-            if (layer.id === activeLayerId) syncActiveLayerPositionControls();
+        function centerMainText() {
+            state.textX = 0.5;
+            state.textY = 0.5;
+            syncMainTextPositionControls();
+            if (activeLayerId === 'main-text') syncActiveLayerPositionControls();
             renderAllPages();
         }
 
-        function snapMainText(hAlign, vAlign) {
-            snapLayerPosition('main-text', hAlign, vAlign);
-        }
-
-        function snapActiveLayer(hAlign, vAlign) {
-            if (!activeLayerId) return;
-            snapLayerPosition(activeLayerId, hAlign, vAlign);
+        function centerActiveLayer() {
+            const layer = layers.find(l => l.id === activeLayerId);
+            if (!layer) return;
+            setLayerPosition(layer, 0.5, 0.5);
+            syncActiveLayerPositionControls();
+            if (layer.type === 'main-text') syncMainTextPositionControls();
+            renderAllPages();
         }
 
         function startDragging(e, canvas) {
@@ -2673,6 +2706,7 @@
 
         // Initial Initialization
         syncAllControlsFromState();
+        toggleSubTab('desktop-layer', 'dl-position');
         renderAllPages(true);
         updateCanvasMaxHeight();
     </script>
